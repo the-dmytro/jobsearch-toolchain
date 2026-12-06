@@ -17,6 +17,7 @@ from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
 from jobtracker.core.models import Candidate, ExistingRef, FetchMetrics
 from jobtracker.sources.shared.infer import (
+    WORK_MODEL_TERMS,
     _excerpt,
     _find_money_text,
     _infer_engagement_type,
@@ -98,6 +99,28 @@ class InferWorkModelTests(unittest.TestCase):
 
     def test_detects_onsite(self) -> None:
         self.assertEqual(_infer_work_model("Berlin office"), "On-site")
+
+    def test_recognizes_spanish_work_models(self) -> None:
+        self.assertEqual(_infer_work_model("Remoto; Madrid"), "Remote")
+        self.assertEqual(_infer_work_model("Valencia (híbrida)", "teletrabajo parcial"), "Hybrid")
+        self.assertEqual(_infer_work_model("Presencial, Barcelona"), "On-site")
+
+    def test_recognizes_ukrainian_work_models(self) -> None:
+        self.assertEqual(_infer_work_model("Дистанційно"), "Remote")
+        self.assertEqual(_infer_work_model("Київ, офіс"), "On-site")
+
+    def test_locales_can_be_restricted_and_validated(self) -> None:
+        self.assertIsNone(_infer_work_model("Remoto", locales=["en"]))
+        self.assertEqual(_infer_work_model("Remoto", locales=["es"]), "Remote")
+        self.assertEqual(_infer_work_model("remote", locales=["es"]), None)
+        with self.assertRaises(ValueError):
+            _infer_work_model("remote", locales=["xx"])
+
+    def test_every_locale_table_uses_known_models_and_lower_case_terms(self) -> None:
+        for locale, models in WORK_MODEL_TERMS.items():
+            for model, terms in models.items():
+                self.assertIn(model, {"Hybrid", "Remote", "On-site"}, locale)
+                self.assertTrue(all(term == term.lower() and term for term in terms), locale)
 
     def test_returns_none_without_signal(self) -> None:
         self.assertIsNone(_infer_work_model(None, None))
