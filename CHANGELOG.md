@@ -10,6 +10,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - Workspace pin: `init` writes `.jobsearch-workspace.toml` (`toolchain = ">=0.3,<0.4"`, `schema = "<latest migration>"`) and never overwrites an existing one. `doctor` reports an error when the running toolchain does not satisfy the pin, an action item when the workspace schema is older than the packaged migrations (`jobtracker migrate`), and a warning when the pin file is missing.
 - `tests/test_wheel_install.py` builds the wheel, installs it into a clean virtual environment and runs `init`, `doctor` and `benchmark-sources` in an empty folder; CI runs it in the Python job.
 - A test that the Python payload validator and the shipped `automation-payload.v1.schema.json` agree on fixtures.
+- `json_api` board sources read `applyUrl`, `workplaceType`, `isRemote` and `publishedAt`, accept `company_names` (token to company), and keep jobs without an `id` distinct by URL.
 
 ### Changed
 
