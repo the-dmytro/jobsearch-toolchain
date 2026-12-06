@@ -158,6 +158,58 @@ class RssSourceTests(GenericSourceTestCase):
         self.assertEqual(len(blockers), 1)
         self.assertIn("RSS fetch failed", blockers[0])
 
+    def test_configured_fields_can_use_namespaces_and_split_company_from_title(self) -> None:
+        url = "https://example.invalid/jobs.rss"
+        feed = """<rss xmlns:jobs="https://example.invalid/ns"><channel>
+          <item><title>Acme: Senior iOS Engineer</title><link>https://example.invalid/1</link>
+          <jobs:remote>hybrid</jobs:remote><jobs:region>Spain</jobs:region>
+          <jobs:region>Portugal</jobs:region><jobs:department>Engineering</jobs:department>
+          </item></channel></rss>"""
+        ctx = self.context(
+            routes={url: self.write("fields.xml", feed)},
+            options={
+                "feed_url": url,
+                "company_title_separator": ": ",
+                "location_path": "{*}region",
+                "work_model_path": "{*}remote",
+                "department_path": "{*}department",
+            },
+        )
+        candidates, status, _ = RssSource().discover(ctx)
+
+        self.assertEqual(status, "completed")
+        candidate = candidates[0]
+        self.assertEqual(candidate.title, "Senior iOS Engineer")
+        self.assertEqual(candidate.company, "Acme")
+        self.assertEqual(candidate.location, "Spain, Portugal")
+        self.assertEqual(candidate.work_model, "Hybrid")
+        self.assertEqual(candidate.metadata["department"], "Engineering")
+
+    def test_work_model_map_translates_feed_vocabulary(self) -> None:
+        url = "https://example.invalid/jobs.rss"
+        feed = """<rss><channel>
+          <item><title>Senior iOS Engineer</title><link>https://example.invalid/1</link>
+          <mode>office-only</mode></item></channel></rss>"""
+        ctx = self.context(
+            routes={url: self.write("mode.xml", feed)},
+            options={
+                "feed_url": url,
+                "work_model_path": "mode",
+                "work_model_map": {"office-only": "On-site"},
+            },
+        )
+        candidates, _, _ = RssSource().discover(ctx)
+
+        self.assertEqual(candidates[0].work_model, "On-site")
+
+    def test_non_feed_response_is_partial(self) -> None:
+        url = "https://example.invalid/jobs.rss"
+        ctx = self.context(
+            routes={url: self.write("challenge.xml", "<html><body>Sign in</body></html>")},
+            options={"feed_url": url},
+        )
+        self.assertEqual(RssSource().discover(ctx)[1], "partial")
+
 
 class JsonLdSourceTests(GenericSourceTestCase):
     @property
