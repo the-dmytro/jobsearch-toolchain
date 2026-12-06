@@ -25,6 +25,13 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
   table, `WORK_MODEL_TERMS` in `jobtracker/sources/shared/infer.py` (English,
   Ukrainian and Spanish today). Add a locale by adding a key; all locales are
   matched by default.
+- RSS can map `company_path`, `channel_company_path`, `location_path`,
+  `work_model_path`, and `department_path` using ElementTree paths relative to
+  the item or channel. Use `{*}name` for any namespace or `{namespace-uri}name`
+  for a specific one. A fixed `company` or `work_model` can supply known feed
+  values, and `work_model_map` translates a feed's own work-model words (for
+  example `{ "office-only" = "On-site" }`). `company_title_separator` splits a
+  company prefix from the job title.
 
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
