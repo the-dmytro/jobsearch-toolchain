@@ -95,6 +95,8 @@ def validate_payload(payload: dict[str, Any], provider: str) -> ValidationResult
         )
         if external_id:
             source_refs.add(external_id)
+            if not normalize_space(source.get("external_id")):
+                source["external_id"] = external_id  # canonical name for legacy message_id/id
         else:
             warnings.append(f"source_items[{index}].external_id is missing")
         if not normalize_space(source.get("source_type")):
@@ -121,6 +123,8 @@ def validate_payload(payload: dict[str, Any], provider: str) -> ValidationResult
         )
         if not title:
             errors.append(f"opportunities[{index}].title is required")
+        elif not normalize_space(opportunity.get("title")):
+            opportunity["title"] = title  # canonical name for legacy role_title/job_title
         external_id = normalize_provider_external_id(
             provider, opportunity.get("external_id") or opportunity.get("provider_external_id")
         )

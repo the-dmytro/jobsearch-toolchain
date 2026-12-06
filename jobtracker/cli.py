@@ -43,6 +43,12 @@ from .utils import json_default, normalize_space, payload_run_key, sha256_text, 
 from .validation import validate_payload
 
 
+def _rooted(args: argparse.Namespace, value: str | Path) -> Path:
+    """A path argument resolved against ``--root`` (default: the current directory)."""
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else Path(getattr(args, "root", None) or ".") / path
+
+
 def _print_json(value) -> None:
     print(json.dumps(value, indent=2, ensure_ascii=False, default=json_default))
 
@@ -72,7 +78,7 @@ def cmd_init(args: argparse.Namespace) -> int:
 def cmd_doctor(args: argparse.Namespace) -> int:
     report = run_doctor(
         config_path=args.config,
-        root=Path(args.root) if args.root else None,
+        root=Path(args.root or "."),
         skip_network=args.skip_network,
     )
     _print_json(report)
@@ -85,7 +91,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         result = run_pipeline(
             args.pipeline,
             config_path=args.config,
-            root=Path(args.root) if args.root else None,
+            root=Path(args.root or "."),
             fixture_dir=getattr(args, "fixture_dir", None),
             now=now,
             dry_run=args.dry_run,
@@ -266,11 +272,12 @@ def cmd_db_smoke(args: argparse.Namespace) -> int:
 
 
 def cmd_validate_payload(args: argparse.Namespace) -> int:
-    payload = json.loads(Path(args.payload).read_text(encoding="utf-8"))
+    payload = json.loads(_rooted(args, args.payload).read_text(encoding="utf-8"))
     result = validate_payload(payload, provider=args.provider)
     if args.normalized_out:
-        Path(args.normalized_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.normalized_out).write_text(
+        normalized_out = _rooted(args, args.normalized_out)
+        normalized_out.parent.mkdir(parents=True, exist_ok=True)
+        normalized_out.write_text(
             json.dumps(result.normalized, indent=2, ensure_ascii=False, default=json_default),
             encoding="utf-8",
         )
@@ -279,18 +286,18 @@ def cmd_validate_payload(args: argparse.Namespace) -> int:
 
 
 def cmd_build_local_index(args: argparse.Namespace) -> int:
-    index = LocalDedupeIndex.from_payload_dir(args.payload_dir, now=args.now)
+    index = LocalDedupeIndex.from_payload_dir(_rooted(args, args.payload_dir), now=args.now)
     _print_json({"payload_dir": args.payload_dir, **index.summary()})
     return 0
 
 
 def cmd_dedupe_candidates(args: argparse.Namespace) -> int:
-    payload = json.loads(Path(args.payload).read_text(encoding="utf-8"))
+    payload = json.loads(_rooted(args, args.payload).read_text(encoding="utf-8"))
     run_key = payload_run_key(payload)
     index = LocalDedupeIndex.from_payload_dir(
-        args.payload_dir,
+        _rooted(args, args.payload_dir),
         now=args.now,
-        exclude_paths=[args.payload],
+        exclude_paths=[_rooted(args, args.payload)],
         exclude_run_keys=[run_key] if run_key else None,
     )
     enriched = dedupe_payload(payload, provider=args.provider, index=index)
@@ -314,8 +321,9 @@ def cmd_dedupe_candidates(args: argparse.Namespace) -> int:
             enriched, matches_by_external_id, exclude_run_keys=[run_key] if run_key else None
         )
     if args.output:
-        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.output).write_text(
+        output = _rooted(args, args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
             json.dumps(enriched, indent=2, ensure_ascii=False, default=json_default), encoding="utf-8"
         )
     _print_json(enriched)
@@ -401,11 +409,12 @@ def cmd_fetch_mail_folder(args: argparse.Namespace) -> int:
 
 
 def cmd_parse_upwork_alerts(args: argparse.Namespace) -> int:
-    source_payload = json.loads(Path(args.source_payload).read_text(encoding="utf-8"))
+    source_payload = json.loads(_rooted(args, args.source_payload).read_text(encoding="utf-8"))
     payload = parse_upwork_alert_payload(source_payload, run_key=args.run_key, now=args.now)
     if args.output:
-        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.output).write_text(
+        output = _rooted(args, args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
             json.dumps(payload, indent=2, ensure_ascii=False, default=json_default), encoding="utf-8"
         )
     _print_json(payload)
@@ -678,14 +687,19 @@ def cmd_sync_pending_runs(args: argparse.Namespace) -> int:
 
 def _cmd_fetch_provider(args: argparse.Namespace, provider_slug: str) -> int:
     now = _parse_datetime_arg(getattr(args, "now", None))
+    root = Path(getattr(args, "root", None) or ".")
+    payload_out = str(_rooted(args, args.payload_out)) if args.payload_out else None
+    fixture_dir = _rooted(args, args.fixture_dir).resolve() if getattr(args, "fixture_dir", None) else None
+    targets_path = _rooted(args, args.targets).resolve() if getattr(args, "targets", None) else None
     try:
         if args.dry_run:
             result = collect_provider_run(
                 provider_slug,
                 dry_run=True,
-                payload_out=args.payload_out,
-                fixture_dir=getattr(args, "fixture_dir", None),
-                targets_path=getattr(args, "targets", None),
+                root=root,
+                payload_out=payload_out,
+                fixture_dir=fixture_dir,
+                targets_path=targets_path,
                 now=now,
                 max_pages=getattr(args, "max_pages", 1),
                 detail_limit=getattr(args, "detail_limit", None),
@@ -699,9 +713,10 @@ def _cmd_fetch_provider(args: argparse.Namespace, provider_slug: str) -> int:
                     provider_slug,
                     store=store,
                     dry_run=False,
-                    payload_out=args.payload_out,
-                    fixture_dir=getattr(args, "fixture_dir", None),
-                    targets_path=getattr(args, "targets", None),
+                    root=root,
+                    payload_out=payload_out,
+                    fixture_dir=fixture_dir,
+                    targets_path=targets_path,
                     now=now,
                     max_pages=getattr(args, "max_pages", 1),
                     detail_limit=getattr(args, "detail_limit", None),
@@ -775,7 +790,10 @@ def cmd_benchmark_sources(args: argparse.Namespace) -> int:
         result = benchmark_providers(
             providers,
             live=args.live,
-            fixture_dir=getattr(args, "fixture_dir", None),
+            root=Path(getattr(args, "root", None) or "."),
+            fixture_dir=(
+                _rooted(args, args.fixture_dir).resolve() if getattr(args, "fixture_dir", None) else None
+            ),
             now=now,
             max_pages=args.max_pages,
             detail_limit=args.detail_limit,
@@ -1040,7 +1058,7 @@ def cmd_calendar_reply(args: argparse.Namespace) -> int:
 def _add_calendar_parser(subparsers) -> None:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--config", help="Path to jobsearch.toml (default: config/jobsearch.toml)")
-    common.add_argument("--root", help="Project root directory")
+    common.add_argument("--root", default=".", help="Project root for config and relative paths")
     common.add_argument("--calendar", help="Calendar name (default: [calendar].calendar)")
     calendar = subparsers.add_parser(
         "calendar", help="Keep interview events in a calendar in step with mail (CalDAV or .ics directory)"
@@ -1222,6 +1240,7 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--provider", required=True, help="Provider slug, for example linkedin or upwork")
     validate.add_argument("--payload", required=True, help="Path to automation payload JSON")
     validate.add_argument("--normalized-out", help="Optional path to write the normalized payload JSON")
+    validate.add_argument("--root", default=".", help="Workspace root for relative paths")
     validate.set_defaults(func=cmd_validate_payload)
 
     index = subparsers.add_parser(
@@ -1232,6 +1251,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="outputs/automation-payloads",
         help="Directory containing *.payload.json files",
     )
+    index.add_argument("--root", default=".", help="Workspace root for relative paths")
     index.add_argument("--now", help=argparse.SUPPRESS)
     index.set_defaults(func=cmd_build_local_index)
 
@@ -1311,6 +1331,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parse_upwork.add_argument("--output", help="Optional path to write parsed automation payload JSON")
     parse_upwork.add_argument("--run-key", help="Run key for the parsed automation payload")
+    parse_upwork.add_argument("--root", default=".", help="Workspace root for relative paths")
     parse_upwork.add_argument("--now", help=argparse.SUPPRESS)
     parse_upwork.set_defaults(func=cmd_parse_upwork_alerts)
 
@@ -1399,6 +1420,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--board-token", action="append", help="Explicit Greenhouse board token to query. May be repeated."
     )
     fetch_greenhouse.add_argument("--max-boards", type=int, help="Maximum number of boards to query")
+    fetch_greenhouse.add_argument(
+        "--targets",
+        help="Optional provider target TOML path. Defaults to profile/provider_targets.toml under --root",
+    )
+    fetch_greenhouse.add_argument("--root", default=".", help="Workspace root for relative paths")
+    fetch_greenhouse.add_argument("--config", help="Path to jobsearch.toml (default: config/jobsearch.toml)")
     fetch_greenhouse.add_argument("--fixture-dir", help=argparse.SUPPRESS)
     fetch_greenhouse.add_argument("--now", help=argparse.SUPPRESS)
     fetch_greenhouse.set_defaults(func=cmd_fetch_greenhouse_jobs)
@@ -1417,6 +1444,7 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--detail-limit", type=int, default=2, help="Maximum detail fetches per provider")
     benchmark.add_argument("--max-pages", type=int, default=1, help="Maximum listing pages per provider")
     benchmark.add_argument("--max-boards", type=int, default=2, help="Maximum Greenhouse boards to query")
+    benchmark.add_argument("--root", default=".", help="Workspace root for relative paths")
     benchmark.add_argument("--fixture-dir", help=argparse.SUPPRESS)
     benchmark.add_argument("--now", help=argparse.SUPPRESS)
     benchmark.set_defaults(func=cmd_benchmark_sources)
@@ -1472,7 +1500,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = subparsers.add_parser("doctor", help="Validate config, connectors, and profile placeholders")
     doctor.add_argument("--config", help="Path to jobsearch.toml (default: config/jobsearch.toml)")
-    doctor.add_argument("--root", help="Project root directory")
+    doctor.add_argument("--root", default=".", help="Workspace root for config and relative paths")
     doctor.add_argument(
         "--skip-network", action="store_true", help="Skip DB/IMAP/SMTP and connector network checks"
     )
@@ -1483,7 +1511,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_cmd.add_argument("pipeline", help="Pipeline name from config/jobsearch.toml")
     run_cmd.add_argument("--config", help="Path to jobsearch.toml (default: config/jobsearch.toml)")
-    run_cmd.add_argument("--root", help="Project root directory")
+    run_cmd.add_argument("--root", default=".", help="Workspace root for config and relative paths")
     run_cmd.add_argument(
         "--dry-run", action="store_true", help="Fetch and dedupe without DB store or notifications"
     )

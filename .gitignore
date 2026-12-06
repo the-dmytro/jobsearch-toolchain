@@ -4,10 +4,9 @@
 !.env.example
 .pii-denylist.txt
 
-# Private runtime state. Public templates stay tracked; generated or filled files do not.
+# Private runtime state (a workspace created with `jobtracker init`). Packaged templates live
+# under jobtracker/resources/ and stay tracked; generated or filled files do not.
 /profile/*
-!/profile/templates/
-!/profile/templates/**
 /config/jobsearch.toml
 /config/jobsearch.local.toml
 /config/setup-notes.md

@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 from contextlib import ExitStack, nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .app_config.loader import EXAMPLE_CONFIG_PATH, AppConfig, load_app_config
+from .app_config.loader import AppConfig, load_app_config
 from .app_config.profiles import JobboardProfile, load_profile
 from .app_config.schema import ConfigValidationError, scan_profile_placeholders
 from .calendar.events import settings_from_options
@@ -21,53 +20,60 @@ from .mail.generic.smtp import SmtpMailSender
 from .mail.registry import build_mail_inbox, build_mail_sender
 from .notify.base import RunReport
 from .notify.registry import build_notifier, notify_all
+from .resources import CONFIG_TEMPLATES as CONFIG_TEMPLATES_DIR
+from .resources import PROFILE_TEMPLATES, resource
 from .sources.registry import resolve_source
 from .sources.shared.fetch import LiveFetcher
 from .store.registry import open_job_store
 from .utils import normalize_space
-
-PROFILE_TEMPLATE_DIR = Path("profile/templates/generic")
-
+from .workspace import PIN_FILE, check_workspace, write_pin
 
 CONFIG_TEMPLATES = {
-    "sqlite": EXAMPLE_CONFIG_PATH,
-    "shared": Path("config/jobsearch.shared.example.toml"),
+    "sqlite": "jobsearch.example.toml",
+    "shared": "jobsearch.shared.example.toml",
 }
 
 
 def scaffold_config(
     *, root: Path | None = None, force: bool = False, template: str = "sqlite"
 ) -> dict[str, Any]:
+    """Create config/, profile/ and the workspace pin from the templates packaged with the toolchain."""
     project_root = root or Path.cwd()
     config_dir = project_root / "config"
     profile_dir = project_root / "profile"
+    if template not in CONFIG_TEMPLATES:
+        raise ValueError(f"Unknown config template {template!r}. Use one of: {', '.join(CONFIG_TEMPLATES)}")
     config_dir.mkdir(parents=True, exist_ok=True)
     profile_dir.mkdir(parents=True, exist_ok=True)
 
     created: list[str] = []
     skipped: list[str] = []
-    if template not in CONFIG_TEMPLATES:
-        raise ValueError(f"Unknown config template {template!r}. Use one of: {', '.join(CONFIG_TEMPLATES)}")
-    example = project_root / CONFIG_TEMPLATES[template]
+    example = resource(CONFIG_TEMPLATES_DIR, CONFIG_TEMPLATES[template])
     target = config_dir / "jobsearch.toml"
     if target.exists() and not force:
         skipped.append(str(target))
     else:
-        if not example.exists():
-            raise FileNotFoundError(f"Missing example config: {example}")
-        shutil.copyfile(example, target)
+        if not example.is_file():
+            raise FileNotFoundError(f"Missing packaged example config: {CONFIG_TEMPLATES[template]}")
+        target.write_bytes(example.read_bytes())
         created.append(str(target))
 
-    templates_dir = project_root / PROFILE_TEMPLATE_DIR
-    if templates_dir.exists():
-        for pattern in ("*.toml", "*.md"):
-            for template_path in sorted(templates_dir.glob(pattern)):
-                destination = profile_dir / template_path.name
-                if destination.exists() and not force:
-                    skipped.append(str(destination))
-                    continue
-                shutil.copyfile(template_path, destination)
-                created.append(str(destination))
+    templates_dir = resource(PROFILE_TEMPLATES, "generic")
+    for template_path in sorted(templates_dir.iterdir(), key=lambda entry: entry.name):
+        if not template_path.is_file() or not template_path.name.endswith((".toml", ".md")):
+            continue
+        destination = profile_dir / template_path.name
+        if destination.exists() and not force:
+            skipped.append(str(destination))
+            continue
+        destination.write_bytes(template_path.read_bytes())
+        created.append(str(destination))
+
+    pin = project_root / PIN_FILE
+    if write_pin(project_root):
+        created.append(str(pin))
+    else:
+        skipped.append(str(pin))
     return {"created": created, "skipped": skipped}
 
 
@@ -183,6 +189,14 @@ def run_doctor(
         "issues": [],
         "checks": {},
     }
+    workspace = check_workspace(project_root)
+    report["checks"]["workspace"] = workspace
+    report["issues"].extend(workspace["issues"])
+    if workspace["errors"]:
+        report["ok"] = False
+        report["status"] = "error"
+        report["issues"].extend(workspace["errors"])
+        return report
     try:
         config = load_app_config(config_path, root=project_root)
     except (ConfigValidationError, FileNotFoundError) as exc:
@@ -241,7 +255,7 @@ def run_doctor(
         if config.notify:
             report["checks"]["notifiers"] = check_notifier_health(config)
         for section, issues in report["checks"].items():
-            if section in {"profile_placeholders", "calendar", "store", "pending_sync"}:
+            if section in {"profile_placeholders", "calendar", "store", "pending_sync", "workspace"}:
                 continue
             if isinstance(issues, dict):
                 for name, entries in issues.items():

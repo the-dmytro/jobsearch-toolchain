@@ -16,10 +16,8 @@ Run installation and deterministic fixture checks before collecting personal dat
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e .
-.venv/bin/python -m jobtracker benchmark-sources \
-  --providers example_jsonld \
-  --fixture-dir jobtracker/fixtures/provider_fetch
+.venv/bin/pip install .
+.venv/bin/python -m jobtracker benchmark-sources --providers greenhouse,dou
 ```
 
 Report exact results. A failed fixture is a toolchain problem, not a user-profile problem.

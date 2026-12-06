@@ -254,14 +254,8 @@ class SharedTemplateTests(unittest.TestCase):
         from jobtracker.app_config.schema import ConfigValidationError
         from jobtracker.automation import scaffold_config
 
-        repo = Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            (root / "config").mkdir()
-            for name in ("jobsearch.example.toml", "jobsearch.shared.example.toml"):
-                (root / "config" / name).write_text(
-                    (repo / "config" / name).read_text(encoding="utf-8"), encoding="utf-8"
-                )
             scaffold_config(root=root, template="shared")
             with mock.patch.dict(os.environ, {"JOBTRACKER_STORE_CONNECTOR": ""}):
                 with self.assertRaises(ConfigValidationError) as caught:

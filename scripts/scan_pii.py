@@ -84,7 +84,7 @@ def scan_tracked_path(path: Path) -> list[str]:
     value = path.as_posix()
     if value == "config/jobsearch.toml":
         return [f"{value}: generated user config must not be tracked"]
-    if value.startswith("profile/") and not value.startswith("profile/templates/"):
+    if value.startswith("profile/"):
         return [f"{value}: filled profile data must not be tracked"]
     if value.startswith(("outputs/", "Docs/Tracking/")):
         return [f"{value}: generated/private output must not be tracked"]

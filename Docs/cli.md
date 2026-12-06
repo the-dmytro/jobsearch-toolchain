@@ -1,8 +1,8 @@
 # CLI command map
 
-Run commands as `python -m jobtracker <command>`. Add `--root /path/to/project` to the
-root-aware setup, pipeline, source, mail, store, and replay commands when the shell is
-not already at the project root.
+Run commands as `python -m jobtracker <command>`. Every command accepts `--root /path/to/workspace` (default: the current directory); relative
+paths resolve from it. The workspace is a data folder created by `init`; it does not need to
+be a checkout of this repository.
 
 ## Standard local workflow
 

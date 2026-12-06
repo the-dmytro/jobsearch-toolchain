@@ -26,7 +26,6 @@ from jobtracker.sources.shared.payload import _build_payload, _json, _payload_pa
 from jobtracker.store.base import JobStore
 from jobtracker.utils import normalize_space, slugify, utc_now
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 _FIXTURE_TARGETS = Path(__file__).resolve().parents[1] / "fixtures" / "provider_targets.toml"
 
 source_registry: Registry[Any] = Registry("source")
@@ -50,6 +49,11 @@ def register_source(cls: T) -> T:
     return cls
 
 
+def _default_root() -> Path:
+    """The workspace used when a caller passes no root: the current directory (the CLI's --root default)."""
+    return Path.cwd()
+
+
 def _load_targets(
     path: str | Path | None = None, *, root: Path | None = None, fixture_mode: bool = False
 ) -> dict[str, Any]:
@@ -64,12 +68,12 @@ def _load_targets(
         if root and not target_path.is_absolute():
             target_path = root / target_path
     else:
-        target_path = (root or _REPO_ROOT) / "profile/provider_targets.toml"
+        target_path = (root or _default_root()) / "profile/provider_targets.toml"
         if not target_path.exists():
             if not fixture_mode:
                 raise ValueError(
                     f"Provider targets not found at {target_path}. Create it from "
-                    "profile/templates/generic/provider_targets.toml or pass --targets."
+                    "the provider_targets.toml that `jobtracker init` writes into profile/, or pass --targets."
                 )
             target_path = _FIXTURE_TARGETS
     return tomllib.loads(target_path.read_text(encoding="utf-8"))
@@ -87,7 +91,7 @@ def _load_jobsearch_sources(
     """
     from jobtracker.app_config.loader import load_app_config
 
-    project_root = root or _REPO_ROOT
+    project_root = root or _default_root()
     path = Path(config_path) if config_path else project_root / "config" / "jobsearch.toml"
     if not path.is_absolute():
         path = project_root / path
@@ -132,7 +136,7 @@ def resolve_source(
         item = source_registry.get(slug)
         if isinstance(item, ConnectorSpec):
             context = ConnectorBuildContext(
-                root=root or _REPO_ROOT,
+                root=root or _default_root(),
                 slug=slug,
                 options={**targets, **config},
             )
@@ -278,9 +282,7 @@ def collect_provider_run(
     )
     metrics.payload_size_bytes = len(_json(payload).encode("utf-8"))
     payload["run"]["metrics"] = metrics.to_dict(status)
-    output_path = _payload_path(
-        provider_slug, run_key, payload_out if dry_run and payload_out else payload_out
-    )
+    output_path = _payload_path(provider_slug, run_key, payload_out, project_root)
     if not dry_run or payload_out:
         output_path = _write_payload(output_path, payload)
     else:
@@ -290,7 +292,7 @@ def collect_provider_run(
     persisted_result = None
     if not dry_run:
         if not output_path:
-            output_path = _write_payload(_payload_path(provider_slug, run_key, None), payload)
+            output_path = _write_payload(_payload_path(provider_slug, run_key, None, project_root), payload)
         if store is None:
             raise ValueError(
                 "Persisting a collected run needs the configured store; open it with open_job_store "
@@ -323,6 +325,7 @@ def benchmark_providers(
     max_pages: int = 1,
     detail_limit: int = 2,
     max_boards: int = 2,
+    root: str | Path | None = None,
 ) -> dict[str, Any]:
     results = []
     for provider in providers:
@@ -331,6 +334,7 @@ def benchmark_providers(
                 provider,
                 dry_run=True,
                 payload_out=None,
+                root=root,
                 fixture_dir=None if live else fixture_dir or FIXTURE_ROOT,
                 now=now,
                 max_pages=max_pages,

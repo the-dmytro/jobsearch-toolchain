@@ -1,8 +1,19 @@
 # Configuration
 
-`config/jobsearch.example.toml` is the public v1 example. `jobtracker init` copies it to ignored `config/jobsearch.toml` and copies the neutral profile scaffold to ignored `profile/`. An optional ignored `config/jobsearch.local.toml` overlays the main file.
+`jobtracker/resources/config_templates/jobsearch.example.toml` is the public v1 example, packaged with the toolchain. `jobtracker init --root DIR` copies it to ignored `DIR/config/jobsearch.toml`, copies the neutral profile scaffold to ignored `DIR/profile/`, and records the toolchain range and schema number in `DIR/.jobsearch-workspace.toml` (see [workspace pin](#workspace-pin)). An optional ignored `config/jobsearch.local.toml` overlays the main file.
 
-Relative paths are always resolved from `--root` or the selected project root, never from the shell's current directory.
+Relative paths are always resolved from `--root` (default: the current directory), the workspace root, never from the toolchain install or checkout location.
+
+## Workspace pin
+
+`init` writes `.jobsearch-workspace.toml` (never overwriting an existing one):
+
+```toml
+toolchain = ">=0.3,<0.4"   # versions of jobsearch-tracker this workspace works with
+schema = "008"             # newest database migration this workspace has been brought to
+```
+
+`doctor` reports an error when the installed toolchain is outside `toolchain`, an action item when `schema` is older than the newest packaged migration (run `jobtracker migrate`, then update `schema`), and a warning when the file is missing (run `jobtracker init`).
 
 ## Supported sections
 
@@ -15,7 +26,7 @@ Relative paths are always resolved from `--root` or the selected project root, n
 - `[calendar]`
 - `[pipelines.<name>]`
 
-Machine-readable rules are in [`schemas/jobsearch-config.v1.schema.json`](../schemas/jobsearch-config.v1.schema.json). Configs without `schema_version` remain readable with a deprecation warning through v0.2.
+Machine-readable rules are in [`jobtracker/resources/schemas/jobsearch-config.v1.schema.json`](../jobtracker/resources/schemas/jobsearch-config.v1.schema.json). Configs without `schema_version` remain readable with a deprecation warning through v0.2.
 
 ## Store
 
@@ -49,7 +60,7 @@ include_db = true
 max_pages = 1
 ```
 
-Profile facts and provider targets live in ignored `profile/` files created from `profile/templates/generic/`.
+Profile facts and provider targets live in ignored `profile/` files created from the packaged `jobtracker/resources/profile_templates/generic/`.
 
 ## Config-only source
 

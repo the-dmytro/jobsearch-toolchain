@@ -42,7 +42,9 @@ class PublicSafetyTests(unittest.TestCase):
     def test_private_tracked_paths_are_rejected(self) -> None:
         self.assertTrue(scan_pii.scan_tracked_path(Path("profile/cv.md")))
         self.assertTrue(scan_pii.scan_tracked_path(Path("config/jobsearch.toml")))
-        self.assertFalse(scan_pii.scan_tracked_path(Path("profile/templates/generic/cv.md")))
+        self.assertFalse(
+            scan_pii.scan_tracked_path(Path("jobtracker/resources/profile_templates/generic/cv.md"))
+        )
 
 
 class DenylistSourceTests(unittest.TestCase):

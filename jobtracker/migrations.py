@@ -1,13 +1,22 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "db" / "migrations"
+from .resources import MIGRATIONS, resource
 
 
-def migration_files() -> list[Path]:
-    return sorted(MIGRATIONS_DIR.glob("*.sql"))
+def migration_files() -> list[Any]:
+    """Packaged ``NNN_name.sql`` files in order (``importlib.resources`` traversables)."""
+    entries = [entry for entry in resource(MIGRATIONS).iterdir() if entry.name.endswith(".sql")]
+    return sorted(entries, key=lambda entry: entry.name)
+
+
+def latest_migration_number() -> str:
+    """The number prefix of the newest packaged migration, for example ``008``."""
+    files = migration_files()
+    if not files:
+        raise RuntimeError("No packaged migrations found")
+    return files[-1].name.split("_", 1)[0]
 
 
 def ensure_migrations_table(conn: Any) -> None:

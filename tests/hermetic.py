@@ -1,7 +1,7 @@
 """Hermetic environment for tests that touch the default config and environment.
 
 The toolchain resolves ``config/jobsearch.toml`` and ``.env`` against the current
-directory (CLI default root) or the checkout (library default root), and reads
+directory (CLI default root and library default root), and reads
 connector settings from ``JOBTRACKER_*`` / ``SUPABASE_*`` variables. A developer
 or CI machine with a real config would change what such tests see. Test modules that rely on those defaults install this fixture::
 
@@ -9,7 +9,7 @@ or CI machine with a real config would change what such tests see. Test modules 
 
     setUpModule, tearDownModule = set_up_module, tear_down_module
 
-It moves the working directory and the library's default project root to an empty
+It moves the working directory (which is the default project root) to an empty
 temporary directory and removes every project-related environment variable for the
 duration of the module.
 """
@@ -24,9 +24,17 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from jobtracker.sources import registry as sources_registry
+from jobtracker.resources import CONFIG_TEMPLATES as _CONFIG_TEMPLATES
+from jobtracker.resources import PROFILE_TEMPLATES as _PROFILE_TEMPLATES
+from jobtracker.resources import SCHEMAS as _SCHEMAS
+from jobtracker.resources import resource
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# Templates and schemas as the installed package ships them (importlib.resources), not
+# repository-root files: tests exercise what a wheel user gets.
+CONFIG_TEMPLATES = Path(str(resource(_CONFIG_TEMPLATES)))
+PROFILE_TEMPLATES = Path(str(resource(_PROFILE_TEMPLATES)))
+SCHEMAS = Path(str(resource(_SCHEMAS)))
 PROJECT_ENV_PREFIXES = ("JOBTRACKER_", "SUPABASE_", "NEXT_PUBLIC_", "CRM_")
 # The local PostgreSQL integration tests are opted into through this variable (they never use
 # the real project's database), so it stays visible.
@@ -49,7 +57,6 @@ def set_up_module() -> None:
     temp = tempfile.TemporaryDirectory()
     patchers = [
         mock.patch.dict(os.environ, clean_environ(), clear=True),
-        mock.patch.object(sources_registry, "_REPO_ROOT", Path(temp.name)),
     ]
     for patcher in patchers:
         patcher.start()

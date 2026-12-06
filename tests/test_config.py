@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from hermetic import CONFIG_TEMPLATES, PROFILE_TEMPLATES
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
@@ -24,14 +25,14 @@ class ConfigTests(unittest.TestCase):
         return Path(__file__).resolve().parent.parent
 
     def test_validate_jobsearch_example_config(self) -> None:
-        config = load_app_config(self.repo_root / "config/jobsearch.example.toml", root=self.repo_root)
+        config = load_app_config(CONFIG_TEMPLATES / "jobsearch.example.toml", root=self.repo_root)
         self.assertIn("jobboards", config.pipelines)
         self.assertEqual(config.pipelines["jobboards"]["profile"], "generic")
 
     def test_load_generic_profile(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             profile_dir = Path(temp_dir)
-            template = self.repo_root / "profile/templates/generic/generic.toml"
+            template = PROFILE_TEMPLATES / "generic/generic.toml"
             (profile_dir / "generic.toml").write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
             profile = load_profile("generic", profile_dir=profile_dir)
             self.assertEqual(profile.slug, "generic")
@@ -39,22 +40,10 @@ class ConfigTests(unittest.TestCase):
     def test_scaffold_config_copies_markdown_templates(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            (root / "config").mkdir()
-            example = self.repo_root / "config/jobsearch.example.toml"
-            (root / "config/jobsearch.example.toml").write_text(
-                example.read_text(encoding="utf-8"), encoding="utf-8"
-            )
-            templates = root / "profile/templates/generic"
-            templates.mkdir(parents=True)
-            (templates / "generic.toml").write_text(
-                (self.repo_root / "profile/templates/generic/generic.toml").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
-            (templates / "cv.md").write_text("# {{OWNER_NAME}}\n", encoding="utf-8")
-            (templates / "project_evidence.md").write_text("# evidence\n", encoding="utf-8")
             result = scaffold_config(root=root)
             self.assertTrue((root / "profile/cv.md").exists())
             self.assertTrue((root / "profile/project_evidence.md").exists())
+            self.assertTrue((root / "profile/provider_targets.toml").exists())
             self.assertTrue(any(path.endswith("cv.md") for path in result["created"]))
 
     def test_validate_config_reports_missing_notify_channel(self) -> None:
@@ -108,17 +97,6 @@ class ConfigTests(unittest.TestCase):
     def test_scaffold_config_creates_jobsearch_toml(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            (root / "config").mkdir()
-            example = self.repo_root / "config/jobsearch.example.toml"
-            (root / "config/jobsearch.example.toml").write_text(
-                example.read_text(encoding="utf-8"), encoding="utf-8"
-            )
-            templates = root / "profile/templates/generic"
-            templates.mkdir(parents=True)
-            (templates / "generic.toml").write_text(
-                (self.repo_root / "profile/templates/generic/generic.toml").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
             result = scaffold_config(root=root)
             self.assertTrue((root / "config/jobsearch.toml").exists())
             self.assertIn(str(root / "config/jobsearch.toml"), result["created"])

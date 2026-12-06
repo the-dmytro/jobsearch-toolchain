@@ -8,6 +8,7 @@ import unittest
 import warnings
 from pathlib import Path
 
+from hermetic import PROFILE_TEMPLATES
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
@@ -27,12 +28,7 @@ from jobtracker.app_config.schema import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE_DIR = REPO_ROOT / "profile" / "templates" / "generic"
-
-# `profile/` is gitignored, so a fresh clone has no templates to seed a root from.
-requires_profile_templates = unittest.skipUnless(
-    TEMPLATE_DIR.exists(), "profile/templates is absent from this checkout"
-)
+TEMPLATE_DIR = PROFILE_TEMPLATES / "generic"
 
 BASE_CONFIG = """
 schema_version = 1
@@ -242,7 +238,6 @@ class ValidateJobsearchConfigTests(unittest.TestCase):
             validate_jobsearch_config({"paths": "config"})
 
 
-@requires_profile_templates
 class ProfileLoadingTests(unittest.TestCase):
     def setUp(self) -> None:
         self._temp = tempfile.TemporaryDirectory()

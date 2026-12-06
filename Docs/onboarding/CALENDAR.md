@@ -80,9 +80,9 @@ Keys identify events: `invite:<UID>` for events from an invite (the calendar obj
 | Cancelled event | spec `cancel`, method `CANCEL` | `apply`: marks the event cancelled and keeps it. |
 | ATS confirmation with `.ics` but no `METHOD` | `upsert`, method `NONE` | `apply`. A reschedule often comes with a new UID: cancel the old event by key, then apply the new one. |
 | Your own `Accepted:` notices, iTIP `REPLY` | `ignore` | Nothing. |
-| Text-only confirmation | `manual_spec` | Copy [`event.json`](../../profile/templates/generic/calendar/event.json) to an ignored path, fill it from the text, and `apply`. |
-| Text-only cancellation | `cancel_existing` | `calendar cancel --key ... --reason ... --evidence ...` or [`cancel.json`](../../profile/templates/generic/calendar/cancel.json). |
-| Text-only reschedule | `reschedule` | `calendar update --key ... --start ...` or [`update.json`](../../profile/templates/generic/calendar/update.json). |
+| Text-only confirmation | `manual_spec` | Copy [`event.json`](../../jobtracker/resources/profile_templates/generic/calendar/event.json) to an ignored path, fill it from the text, and `apply`. |
+| Text-only cancellation | `cancel_existing` | `calendar cancel --key ... --reason ... --evidence ...` or [`cancel.json`](../../jobtracker/resources/profile_templates/generic/calendar/cancel.json). |
+| Text-only reschedule | `reschedule` | `calendar update --key ... --start ...` or [`update.json`](../../jobtracker/resources/profile_templates/generic/calendar/update.json). |
 | Availability request or booking link | `reply_to_recruiter` | No event yet. The reply is yours to send. |
 | Reminder | `verify_existing` | `calendar list --grep <company>`: check the event exists and its time matches. |
 

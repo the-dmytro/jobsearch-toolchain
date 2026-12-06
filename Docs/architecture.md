@@ -88,7 +88,7 @@ flowchart TB
   App --> Components
 ```
 
-The machine-readable schemas under `schemas/` are authoritative. Configs without a
+The machine-readable schemas under `jobtracker/resources/schemas/` (shipped in the wheel) are authoritative. Configs without a
 `schema_version` remain readable with a warning through v0.2; new configs use version
 1. Doctor reports use DOCTOR-V1 and exit 0 for `ready`, 1 for `action_required`, and 2
 for `error`.
