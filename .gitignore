@@ -22,3 +22,9 @@ __pycache__/
 .venv/
 .coverage
 *.egg-info/
+
+# The Codex plugin marketplace is part of this distribution, even where a
+# global ignore excludes personal .agents folders.
+!/.agents/
+!/.agents/plugins/
+!/.agents/plugins/marketplace.json

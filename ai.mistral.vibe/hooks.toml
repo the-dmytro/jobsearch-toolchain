@@ -1,0 +1,8 @@
+# Mistral Vibe hooks for the jobsearch plugin.
+[[hooks]]
+name = "install-cli"
+type = "session_start"
+match = "startup"
+command = "sh \"$PLUGIN_ROOT/scripts/vibe-plugin-session-start\""
+timeout = 300.0
+description = "Install the jobtracker CLI into the plugin data directory when it is missing or outdated."

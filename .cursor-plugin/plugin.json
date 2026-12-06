@@ -1,0 +1,21 @@
+{
+  "name": "jobsearch",
+  "displayName": "JobSearch",
+  "version": "0.3.0",
+  "description": "Agent skills and the jobtracker CLI for a local-first job search: setup, environment, runs, mail intake and CRM analytics. Personal data stays in your own private workspace.",
+  "author": {
+    "name": "the-dmytro"
+  },
+  "homepage": "https://github.com/the-dmytro/jobsearch-toolchain",
+  "repository": "https://github.com/the-dmytro/jobsearch-toolchain",
+  "keywords": [
+    "job-search",
+    "jobtracker",
+    "automation",
+    "crm",
+    "workspace"
+  ],
+  "category": "productivity",
+  "skills": "./skills/",
+  "agents": "./agents/"
+}

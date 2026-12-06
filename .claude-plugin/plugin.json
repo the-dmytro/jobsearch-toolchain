@@ -1,0 +1,23 @@
+{
+  "name": "jobsearch",
+  "version": "0.3.0",
+  "description": "Agent skills and the jobtracker CLI for a local-first job search: setup, environment, runs, mail intake and CRM analytics. Personal data stays in your own private workspace.",
+  "author": {
+    "name": "the-dmytro"
+  },
+  "repository": "https://github.com/the-dmytro/jobsearch-toolchain",
+  "keywords": ["job-search", "jobtracker", "automation", "crm", "workspace"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-plugin-session-start\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

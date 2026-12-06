@@ -36,6 +36,7 @@ JOBTRACKER_COMMANDS = {
     "db-smoke",
     "dedupe-candidates",
     "doctor",
+    "scan-pii",
     "discover-mail-folders",
     "documents",
     "export-summary",

@@ -16,6 +16,7 @@ SEEDS = "seeds"
 SCHEMAS = "schemas"
 CONFIG_TEMPLATES = "config_templates"
 PROFILE_TEMPLATES = "profile_templates"
+WORKSPACE_TEMPLATE = "workspace"
 
 
 def resource(*parts: str) -> Any:

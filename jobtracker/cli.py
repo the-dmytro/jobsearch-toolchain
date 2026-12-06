@@ -41,6 +41,7 @@ from .store.registry import canonical_backend, connect_postgres, describe_store,
 from .upwork_email import parse_upwork_alert_payload
 from .utils import json_default, normalize_space, payload_run_key, sha256_text, slugify
 from .validation import validate_payload
+from .workspace import scaffold_workspace
 
 
 def _rooted(args: argparse.Namespace, value: str | Path) -> Path:
@@ -60,6 +61,13 @@ def cmd_init(args: argparse.Namespace) -> int:
     if hosting and template != "shared":
         raise ValueError("--hosting applies only to --template shared")
     result = scaffold_config(root=root, force=args.force, template=template)
+    if getattr(args, "workspace", False):
+        workspace = scaffold_workspace(root)
+        result["created"] += workspace["created"]
+        result["skipped"] += workspace["skipped"]
+        result["next_step_workspace"] = (
+            "run `git config core.hooksPath .githooks` to enable the pre-commit scan"
+        )
     if hosting:
         config_path = root / "config" / "jobsearch.toml"
         text = config_path.read_text(encoding="utf-8")
@@ -73,6 +81,19 @@ def cmd_init(args: argparse.Namespace) -> int:
         )
     _print_json(result)
     return 0
+
+
+def cmd_scan_pii(args: argparse.Namespace) -> int:
+    from .pii import main as scan_pii_main
+
+    argv = ["--root", args.root]
+    if args.deny_list:
+        argv += ["--deny-list", args.deny_list]
+    if args.mode:
+        argv += ["--mode", args.mode]
+    if args.staged_only:
+        argv.append("--staged-only")
+    return scan_pii_main(argv, prog="jobtracker scan-pii")
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -1496,7 +1517,25 @@ def build_parser() -> argparse.ArgumentParser:
     init_cmd.add_argument(
         "--hosting", help="With --template shared: where the database is hosted, only if the user said so"
     )
+    init_cmd.add_argument(
+        "--workspace",
+        action="store_true",
+        help="Also write the private-workspace template (.gitignore, AGENTS.md, README, hooks, connectors/)",
+    )
     init_cmd.set_defaults(func=cmd_init)
+
+    scan_pii_cmd = subparsers.add_parser(
+        "scan-pii", help="Scan tracked files and staged changes for secrets (and PII in public mode)"
+    )
+    scan_pii_cmd.add_argument("--root", default=".", help="Repository or workspace root")
+    scan_pii_cmd.add_argument("--deny-list", help="Deny-list file (default: <root>/.pii-denylist.txt)")
+    scan_pii_cmd.add_argument(
+        "--mode",
+        choices=["public", "workspace"],
+        help="public: full PII scan; workspace: secrets only. Default: workspace when the pin file exists",
+    )
+    scan_pii_cmd.add_argument("--staged-only", action="store_true", help="Only scan the staged diff")
+    scan_pii_cmd.set_defaults(func=cmd_scan_pii)
 
     doctor = subparsers.add_parser("doctor", help="Validate config, connectors, and profile placeholders")
     doctor.add_argument("--config", help="Path to jobsearch.toml (default: config/jobsearch.toml)")

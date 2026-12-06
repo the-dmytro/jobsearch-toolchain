@@ -1,0 +1,39 @@
+# Jobsearch workspace
+
+This is a private jobsearch workspace. The toolchain (`jobtracker`) and the agent skills come from the
+`jobsearch` plugin; this repository holds only your data, configuration and customization.
+
+## Where to start
+
+Use the plugin skills instead of re-deriving the workflow:
+
+- `jobsearch-setup`: first-time setup and onboarding of this workspace.
+- `jobsearch-environment`: probe and configure an environment (local, cloud, shared database).
+- `jobsearch-run`: run collection, dedupe, tracking and reports.
+- `jobsearch-mail`: mail intake, parsing and notifications.
+- `jobsearch-crm-analytics`: CRM and analytics questions on top of the tracked data.
+
+If the skills are unavailable, read the toolchain documentation at
+https://github.com/the-dmytro/jobsearch-toolchain and run `jobtracker doctor --root .`.
+
+## Customization
+
+Workspace-specific behavior lives in `customization/` (see `customization/README.md`) and overrides the
+plugin defaults: agent prompts, prompt fragments and templates. Do not edit the plugin itself for
+personal needs. Out-of-tree connectors live in `connectors/`.
+
+## Non-negotiable boundaries
+
+- Ask for personal facts; never invent them. Write them only to `profile/` files.
+- Keep credentials in the ignored `.env`; never put secrets in TOML, output, logs, commits or prompts.
+- Resolve configured relative paths from this workspace root (`--root .`).
+- Use only the store named in `[store]` of `config/jobsearch.toml` and, for a shared database, only the
+  connector named by this environment's `JOBTRACKER_STORE_CONNECTOR`. Never add or use a fallback to
+  another store, connector or location; a failed write is an error.
+- Keep `config/` environment-agnostic; environment-specific choices live in that environment's variables.
+- Never infer the database provider from the protocol (PostgreSQL is not Supabase). Offer
+  provider-specific connectors only when the hosting is declared or the user says so.
+- Validate automation payloads with `jobtracker validate-payload`.
+- Keep this repository private. Before a commit, the `.githooks/pre-commit` hook runs
+  `jobtracker scan-pii --root .`; enable it with `git config core.hooksPath .githooks`.
+- Never overwrite existing workspace files from a template; `jobtracker init` skips them.

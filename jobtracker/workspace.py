@@ -18,6 +18,7 @@ except ModuleNotFoundError:
 
 from . import __version__
 from .migrations import latest_migration_number
+from .resources import WORKSPACE_TEMPLATE, resource
 
 PIN_FILE = ".jobsearch-workspace.toml"
 
@@ -83,6 +84,42 @@ def write_pin(root: Path) -> bool:
         return False
     path.write_text(render_pin(), encoding="utf-8")
     return True
+
+
+def _template_files(node: Any, parts: tuple[str, ...] = ()) -> list[tuple[Any, Path]]:
+    """Template files with their workspace-relative targets.
+
+    Packaged names avoid what packaging would drop or mis-detect: a ``dot_`` prefix stands for ``.``
+    and a trailing ``.tmpl`` is removed (``dot_githooks/pre-commit``, ``__init__.py.tmpl``).
+    """
+    found: list[tuple[Any, Path]] = []
+    for entry in sorted(node.iterdir(), key=lambda item: item.name):
+        if entry.name == "__pycache__":
+            continue
+        name = entry.name.removesuffix(".tmpl")
+        name = "." + name[len("dot_") :] if name.startswith("dot_") else name
+        if entry.is_dir():
+            found.extend(_template_files(entry, (*parts, name)))
+        else:
+            found.append((entry, Path(*parts, name)))
+    return found
+
+
+def scaffold_workspace(root: Path) -> dict[str, list[str]]:
+    """Write the private-workspace template into ``root``; existing files are never overwritten."""
+    created: list[str] = []
+    skipped: list[str] = []
+    for source, relative in _template_files(resource(WORKSPACE_TEMPLATE)):
+        target = root / relative
+        if target.exists():
+            skipped.append(str(target))
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        if relative.parts[0] == ".githooks":
+            target.chmod(0o755)
+        created.append(str(target))
+    return {"created": created, "skipped": skipped}
 
 
 def check_workspace(root: Path, *, version: str = __version__) -> dict[str, Any]:
