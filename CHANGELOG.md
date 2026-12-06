@@ -14,6 +14,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - Source option `opportunity_type` (`employment` default, `freelance_project`); the allowed values live in `jobtracker.core.models.OPPORTUNITY_TYPES` and are validated in config; `Candidate` carries `opportunity_type`.
 - Workable and Personio public-ATS sources (`workable`, `personio`, with fixtures and provider targets); `[sources.<slug>]` may omit `kind` to configure a registered source.
 - `hacker-news` source: reads the latest monthly "Who is hiring?" thread and keeps top-level posts matching the configured `role_lane`; bounded by `max_comments`.
+- Work-model inference uses a locale-keyed table (`WORK_MODEL_TERMS`: English, Ukrainian, Spanish) instead of a flat list; `_infer_work_model` accepts an optional `locales` argument.
 
 ### Changed
 

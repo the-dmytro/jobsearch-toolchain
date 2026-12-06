@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -34,16 +35,45 @@ def _find_money_text(text: str | None) -> str | None:
     return normalize_space(match.group(1)).strip(" .,;:") if match else None
 
 
-def _infer_work_model(*parts: str | None) -> str | None:
+# Work-model keywords per locale, matched as lower-case substrings. Add a locale
+# by adding a key here; precedence between models is fixed (Hybrid, Remote, On-site)
+# and applies across every selected locale.
+WORK_MODEL_TERMS: dict[str, dict[str, tuple[str, ...]]] = {
+    "en": {
+        "Hybrid": ("hybrid",),
+        "Remote": ("remote", "telecommute"),
+        "On-site": ("onsite", "on site", "office"),
+    },
+    "uk": {
+        "Remote": ("віддалено", "дистанційно"),
+        "On-site": ("офіс",),
+    },
+    "es": {
+        "Hybrid": ("híbrido", "híbrida", "hibrido", "hibrida"),
+        "Remote": ("remoto", "remota", "teletrabajo"),
+        "On-site": ("presencial",),
+    },
+}
+_WORK_MODEL_ORDER = ("Hybrid", "Remote", "On-site")
+
+
+def _infer_work_model(*parts: str | None, locales: Iterable[str] | None = None) -> str | None:
+    """Infer Hybrid, Remote or On-site from free text.
+
+    ``locales`` limits matching to some keys of ``WORK_MODEL_TERMS``; the default
+    uses all of them. Unknown locale names raise ``ValueError``.
+    """
     text = normalize_space(" ".join(part or "" for part in parts)).lower()
     if not text:
         return None
-    if "hybrid" in text:
-        return "Hybrid"
-    if any(term in text for term in ("remote", "telecommute", "віддалено", "дистанційно", "remote possible")):
-        return "Remote"
-    if any(term in text for term in ("onsite", "on site", "office", "офіс")):
-        return "On-site"
+    selected = list(WORK_MODEL_TERMS) if locales is None else list(locales)
+    unknown = [name for name in selected if name not in WORK_MODEL_TERMS]
+    if unknown:
+        raise ValueError(f"unknown work-model locale(s): {', '.join(unknown)}")
+    for model in _WORK_MODEL_ORDER:
+        terms = (term for name in selected for term in WORK_MODEL_TERMS[name].get(model, ()))
+        if any(term in text for term in terms):
+            return model
     return None
 
 

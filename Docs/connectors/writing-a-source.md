@@ -21,6 +21,10 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
   (the default is `employment`). Source items and opportunities still pass
   through the normal payload contract. Set `engagement_type` on the source (for
   example `"Contract"`) if the kind supports it; nothing is assumed.
+- Work-model words (Remote, Hybrid, On-site) are inferred from a locale-keyed
+  table, `WORK_MODEL_TERMS` in `jobtracker/sources/shared/infer.py` (English,
+  Ukrainian and Spanish today). Add a locale by adding a key; all locales are
+  matched by default.
 
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
