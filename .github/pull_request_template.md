@@ -13,7 +13,6 @@
 - [ ] Ruff lint/format
 - [ ] Privacy/public-tree scan
 - [ ] Docs/examples updated
-- [ ] CRM gates, if affected
 
 ## Privacy
 

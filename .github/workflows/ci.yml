@@ -73,25 +73,3 @@ jobs:
           coverage run -m unittest discover -s tests -v
           coverage report --fail-under=85
           coverage xml
-
-  crm:
-    name: CRM / Node ${{ matrix.node }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ["20", "24"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-          cache-dependency-path: crm/package-lock.json
-      - name: Install, test, lint, build
-        working-directory: crm
-        run: |
-          npm ci
-          npm test
-          npm run lint
-          npm run build
