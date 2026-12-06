@@ -1,12 +1,12 @@
 # Gmail job email setup guide
 
-Use this guide to route job-search email out of the main Inbox while keeping it available to Codex agents through the Gmail connector.
+Use this guide to route job-search email out of the main Inbox while keeping it available to your agent through a Gmail connector or IMAP (see [Email](../onboarding/EMAIL.md)).
 
 ## Goal
 
 - Job alerts and application/recruiter responses should skip the Inbox.
 - They should remain visible under Gmail labels.
-- Codex automations should process each stream by label/search query.
+- Agents and scheduled automations should process each stream by label/search query.
 - Emails should remain unread unless you or an automation intentionally changes that later.
 
 In Gmail, labels are the folder equivalent. "Skip the Inbox" archives the email, but it still stays in All Mail and under its labels.
@@ -206,21 +206,21 @@ label:"Job/Responses/Upwork"
 4. Confirm those emails are not in Inbox if the filter has "Skip Inbox".
 5. Confirm they remain unread if they were unread before.
 
-If Gmail does not accept quoted label search with nested labels, click the label in the left sidebar and copy the search expression Gmail generates. We can use that exact expression in Codex automations.
+If Gmail does not accept quoted label search with nested labels, click the label in the left sidebar and copy the search expression Gmail generates. The agent can use that exact expression in automations.
 
-## What to tell Codex after setup
+## What to tell your agent after setup
 
-Return to Codex and report:
+Report to your agent:
 
 - Which labels you created.
 - Which filters have "Skip Inbox" enabled.
 - Whether you applied filters to existing conversations.
 - Any labels whose Gmail search syntax looked different from the examples.
 
-Then Codex can:
+Then the agent can:
 
 - backfill labels on older matching emails if needed
 - update LinkedIn and Upwork automations to search label-specific streams
 - add a new automation for company/recruiter responses
-- update Supabase when responses, interviews, rejections, or offers arrive
+- update the configured store when responses, interviews, rejections, or offers arrive
 - send a concise summary email to `{{REPORT_EMAIL}}`
