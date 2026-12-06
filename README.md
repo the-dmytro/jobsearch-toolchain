@@ -24,6 +24,38 @@ The toolchain is installed once; your data lives in the workspace folder named b
 
 `doctor` reports profile placeholders as actions until the private profile is filled. An agent can guide that process using [the kickstart protocol](Docs/onboarding/AGENT_KICKSTART.md); the same steps are available in the [documentation index](Docs/README.md).
 
+## Install as an agent plugin
+
+The repository is a plugin named `jobsearch` (marketplace `jobsearch-toolchain`) for four agent tools. It carries the skills, agents and, through a session-start hook, installs the `jobtracker` CLI into the plugin data directory when it is not already on `PATH` (Python 3.10 or newer is required; a failed install never blocks the session).
+
+```bash
+# Claude Code
+/plugin marketplace add the-dmytro/jobsearch-toolchain
+/plugin install jobsearch@jobsearch-toolchain
+
+# Codex / ChatGPT
+codex plugin marketplace add the-dmytro/jobsearch-toolchain
+codex plugin add jobsearch@jobsearch-toolchain
+
+# Mistral Vibe (no marketplace: copies the committed tree into ~/.vibe/plugins/jobsearch)
+git clone https://github.com/the-dmytro/jobsearch-toolchain
+jobsearch-toolchain/scripts/install-vibe-plugin   # --project DIR for a project-local install
+```
+
+Grok Build (formerly Cursor) reads `.cursor-plugin/plugin.json`: in the dashboard open Plugins & MCPs, Team marketplaces, Import from a repository, enter `https://github.com/the-dmytro/jobsearch-toolchain`, then install `jobsearch`. Details and caveats: [Docs/onboarding/INSTALLATION.md](Docs/onboarding/INSTALLATION.md#agent-plugin).
+
+## Create your private workspace
+
+Your profile, configuration, database and customization live in a separate, private repository, never in the plugin. Ask your agent to run the plugin skill `jobsearch-setup`, or do it by hand:
+
+```bash
+mkdir my-jobsearch && cd my-jobsearch && git init
+jobtracker init --root . --workspace
+git config core.hooksPath .githooks   # enables the pre-commit secret scan
+```
+
+`init --workspace` writes `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `.githooks/pre-commit`, `customization/` and a `connectors/` skeleton in addition to `config/`, `profile/` and `.jobsearch-workspace.toml`. It never overwrites an existing file and prints what it created and skipped. Inside a workspace `jobtracker scan-pii --root .` checks tracked files for secrets only; the public repository keeps the full PII scan.
+
 ## Product layers
 
 ```mermaid
