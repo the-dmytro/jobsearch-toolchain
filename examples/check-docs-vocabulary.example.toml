@@ -1,0 +1,5 @@
+# Example vocabulary for scripts/check_docs.py. Copy it outside version control or into a
+# private folder and point at it with --vocabulary or CHECK_DOCS_VOCABULARY. Its
+# placeholders are allowed only in Markdown under the scope folder (default "profile",
+# change it with --vocabulary-scope or CHECK_DOCS_VOCABULARY_SCOPE). The names below are invented.
+placeholders = ["EXAMPLE_FIELD", "EXAMPLE_TITLE", "EXAMPLE_SUMMARY"]
