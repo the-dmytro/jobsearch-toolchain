@@ -61,7 +61,7 @@ erDiagram
 
 ## Analytics views → CRM
 
-Defined in `db/migrations/006_analytics_views.sql` (`security_invoker = true` so RLS still applies). Consumed by `crm/lib/analytics.ts` and dashboard/insights components.
+Defined in `jobtracker/resources/migrations/006_analytics_views.sql` (`security_invoker = true` so RLS still applies). Consumed by `crm/lib/analytics.ts` and dashboard/insights components.
 
 | View | What it aggregates | CRM consumer |
 |------|--------------------|--------------|

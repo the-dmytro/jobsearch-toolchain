@@ -5,6 +5,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
+from hermetic import CONFIG_TEMPLATES, PROFILE_TEMPLATES, SCHEMAS
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 from jsonschema import Draft202012Validator
@@ -13,7 +14,6 @@ from jobtracker.provider_fetch import collect_provider_run
 from jobtracker.validation import validate_payload
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMAS = ROOT / "schemas"
 
 
 class PublicContractTests(unittest.TestCase):
@@ -43,8 +43,8 @@ class PublicContractTests(unittest.TestCase):
         except ModuleNotFoundError:
             import tomli as tomllib
 
-        config = tomllib.loads((ROOT / "config/jobsearch.example.toml").read_text(encoding="utf-8"))
-        profile = tomllib.loads((ROOT / "profile/templates/generic/generic.toml").read_text(encoding="utf-8"))
+        config = tomllib.loads((CONFIG_TEMPLATES / "jobsearch.example.toml").read_text(encoding="utf-8"))
+        profile = tomllib.loads((PROFILE_TEMPLATES / "generic/generic.toml").read_text(encoding="utf-8"))
 
         Draft202012Validator(self.schema("jobsearch-config.v1.schema.json")).validate(config)
         Draft202012Validator(self.schema("profile-config.v1.schema.json")).validate(profile)
@@ -98,7 +98,7 @@ class PublicContractTests(unittest.TestCase):
             "greenhouse",
             dry_run=True,
             fixture_dir=ROOT / "jobtracker/fixtures/provider_fetch",
-            targets_path=ROOT / "profile/templates/generic/provider_targets.toml",
+            targets_path=PROFILE_TEMPLATES / "generic/provider_targets.toml",
             now=datetime(2026, 4, 29, 9, 0, tzinfo=timezone.utc),
             max_boards=1,
         )

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
+from hermetic import PROFILE_TEMPLATES
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
@@ -32,13 +33,8 @@ from jobtracker.testing import SKIP_REASON, prepare_test_database, test_db_reach
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = REPO_ROOT / "jobtracker" / "fixtures" / "provider_fetch"
-TEMPLATE_DIR = REPO_ROOT / "profile" / "templates" / "generic"
+TEMPLATE_DIR = PROFILE_TEMPLATES / "generic"
 NOW = datetime(2026, 4, 29, 9, 0, tzinfo=timezone.utc)
-
-# `profile/` is gitignored, so a fresh clone has no templates to seed a root from.
-requires_profile_templates = unittest.skipUnless(
-    TEMPLATE_DIR.exists(), "profile/templates is absent from this checkout"
-)
 
 GENERIC_PROFILE_FILES = [
     "profile/cv.md",
@@ -66,20 +62,13 @@ def settings(**overrides) -> Settings:
     return Settings(**base)
 
 
-@requires_profile_templates
 class ScaffoldedRootTestCase(unittest.TestCase):
-    """Builds a throwaway project root seeded from the repository templates."""
+    """Builds an empty throwaway workspace; scaffolding uses the packaged templates."""
 
     def setUp(self) -> None:
         self._temp = tempfile.TemporaryDirectory()
         self.addCleanup(self._temp.cleanup)
         self.root = Path(self._temp.name)
-        (self.root / "config").mkdir()
-        shutil.copyfile(
-            REPO_ROOT / "config" / "jobsearch.example.toml",
-            self.root / "config" / "jobsearch.example.toml",
-        )
-        shutil.copytree(REPO_ROOT / "profile" / "templates", self.root / "profile" / "templates")
 
     def scaffold(self, **kwargs) -> dict:
         return scaffold_config(root=self.root, **kwargs)
@@ -125,10 +114,23 @@ class ScaffoldConfigTests(ScaffoldedRootTestCase):
         )
 
     def test_missing_example_config_is_reported(self) -> None:
-        (self.root / "config" / "jobsearch.example.toml").unlink()
+        with mock.patch.dict(automation.CONFIG_TEMPLATES, {"sqlite": "missing.example.toml"}):
+            with self.assertRaises(FileNotFoundError):
+                self.scaffold()
 
-        with self.assertRaises(FileNotFoundError):
-            self.scaffold()
+    def test_scaffold_writes_the_workspace_pin_once(self) -> None:
+        result = self.scaffold()
+
+        pin = self.root / ".jobsearch-workspace.toml"
+        self.assertIn(str(pin), result["created"])
+        self.assertIn('toolchain = ">=0.3,<0.4"', pin.read_text(encoding="utf-8"))
+        self.assertIn('schema = "008"', pin.read_text(encoding="utf-8"))
+
+        pin.write_text('toolchain = ">=0.3,<0.4"\nschema = "003"\n', encoding="utf-8")
+        forced = self.scaffold(force=True)
+
+        self.assertIn(str(pin), forced["skipped"])
+        self.assertIn('schema = "003"', pin.read_text(encoding="utf-8"))
 
 
 class ValidateConfigTests(unittest.TestCase):
@@ -182,7 +184,6 @@ class ValidateConfigTests(unittest.TestCase):
 
         self.assertTrue(any("notify channel 'email' is not configured" in issue for issue in issues))
 
-    @requires_profile_templates
     def test_no_issues_when_profile_and_channels_resolve(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -200,7 +201,7 @@ class RunDoctorTests(ScaffoldedRootTestCase):
         self.assertFalse(report["ok"])
         self.assertEqual(report["schema_version"], 1)
         self.assertEqual(report["status"], "error")
-        self.assertEqual(report["checks"], {})
+        self.assertEqual(list(report["checks"]), ["workspace"])
         self.assertTrue(any("Config file not found" in issue for issue in report["issues"]))
 
     def test_unfilled_profile_documents_are_reported(self) -> None:

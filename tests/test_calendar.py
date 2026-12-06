@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
+from hermetic import PROFILE_TEMPLATES
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
@@ -27,7 +28,7 @@ from jobtracker.calendar.events import (
 from jobtracker.calendar.mail import classify_text, parse_message
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATES = ROOT / "profile/templates/generic/calendar"
+TEMPLATES = PROFILE_TEMPLATES / "generic/calendar"
 SETTINGS = CalendarSettings(self_emails=frozenset({"candidate@example.com"}), cancel_prefix="Cancelled: ")
 
 GOOGLE_REQUEST = """BEGIN:VCALENDAR\r

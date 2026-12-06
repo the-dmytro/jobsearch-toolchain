@@ -6,6 +6,6 @@ Changes to schemas, connector signatures, store behavior, doctor semantics, migr
 
 Never commit personal data or secrets. Use reserved example domains and explicitly fictitious fixtures. Run the release checklist gates relevant to the change before requesting review.
 
-Out-of-tree connectors should be installed from a local path or Git URL. The host package is not advertised as a PyPI dependency in v0.2.0.
+Out-of-tree connectors should be installed from a local path or Git URL. The host package is not advertised as a PyPI dependency in v0.3.0. Build the wheel with `pip wheel . --no-deps`; packaged SQL, schemas and templates live under `jobtracker/resources/`.
 
 Private emergency fixes must carry an upstream issue or PR reference and be generalized before publication. See [PUBLIC_UPSTREAM.md](Docs/contributing/PUBLIC_UPSTREAM.md).

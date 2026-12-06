@@ -156,7 +156,7 @@ connector.
 ### 7. Record and report
 
 - Add what you verified to `config/setup-notes.md` (copy
-  `config/setup-notes.example.md` if it is missing): the kind of environment, what
+  `jobtracker/resources/config_templates/setup-notes.example.md` if it is missing): the kind of environment, what
   the network and tools allowed, the connector chosen, the date. No secrets. Commit
   it in the private repository.
 - Report every step as done, blocked (name the host, variable, secret or migration),

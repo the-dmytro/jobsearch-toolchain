@@ -97,7 +97,7 @@ def check_document(path: Path, *, root: Path, allowed_placeholders: set[str]) ->
 
 
 def collect_issues(root: Path) -> list[str]:
-    templates = root / "profile/templates/generic"
+    templates = root / "jobtracker/resources/profile_templates/generic"
     allowed = {"{{REPORT_EMAIL}}", "{{PLACEHOLDER}}"}
     for path in templates.glob("*"):
         if path.is_file():

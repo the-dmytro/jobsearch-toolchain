@@ -10,7 +10,7 @@ Non-negotiable boundaries:
 - Use only the store named in `[store]` of the config and, for a shared database, only the connector named by this environment's `JOBTRACKER_STORE_CONNECTOR`. Never add or use a fallback to another store, connector or location; a failed write is an error.
 - Keep repository config environment-agnostic; environment-specific choices live in that environment's variables.
 - Never infer the database provider from the protocol (PostgreSQL is not Supabase). Offer provider-specific connectors only when the hosting is declared or the user says so.
-- Validate automation payloads against `schemas/automation-payload.v1.schema.json`.
+- Validate automation payloads against `jobtracker/resources/schemas/automation-payload.v1.schema.json`.
 - Keep the Python and optional CRM layers independent.
 - Before any public commit or PR, run the complete gates in `Docs/contributing/RELEASE_CHECKLIST.md`, including `python3 scripts/scan_pii.py`.
 

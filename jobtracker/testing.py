@@ -8,13 +8,13 @@ them to run their own store or connector tests the same way.
 from __future__ import annotations
 
 import os
-from pathlib import Path
 from typing import Any
 
 from .db import connect_test
 from .migrations import apply_migrations
+from .resources import CI_SQL, resource
 
-BOOTSTRAP_SQL = Path(__file__).resolve().parent.parent / "db" / "ci" / "plain_postgres_bootstrap.sql"
+BOOTSTRAP_SQL = resource(CI_SQL, "plain_postgres_bootstrap.sql")
 SKIP_REASON = "SUPABASE_TEST_DB_URL must point at a reachable local test database"
 
 
@@ -32,7 +32,7 @@ def test_db_reachable() -> bool:
 
 def bootstrap_plain_postgres(conn: Any) -> None:
     """Create the Supabase roles and schemas the migrations expect on plain PostgreSQL."""
-    if not BOOTSTRAP_SQL.exists():
+    if not BOOTSTRAP_SQL.is_file():
         return
     with conn.cursor() as cur:
         cur.execute(BOOTSTRAP_SQL.read_text(encoding="utf-8"))

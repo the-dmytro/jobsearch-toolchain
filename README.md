@@ -8,19 +8,19 @@ Supported standard environments are macOS and Linux with Python 3.10 or newer. D
 
 ```bash
 git clone https://github.com/the-dmytro/jobsearch-toolchain.git
-cd jobsearch-toolchain
 python3 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install ./jobsearch-toolchain   # a wheel works the same way; use -e for development
 
 # Verify deterministic collectors without personal data or network access.
-.venv/bin/python -m jobtracker benchmark-sources \
-  --providers example_jsonld \
-  --fixture-dir jobtracker/fixtures/provider_fetch
+.venv/bin/python -m jobtracker benchmark-sources --providers greenhouse,dou
 
-# Create ignored private configuration and profile files.
-.venv/bin/python -m jobtracker init
-.venv/bin/python -m jobtracker doctor --skip-network
+# Create a separate data workspace with private configuration and profile files.
+mkdir my-jobsearch
+.venv/bin/python -m jobtracker init --root my-jobsearch
+.venv/bin/python -m jobtracker doctor --root my-jobsearch --skip-network
 ```
+
+The toolchain is installed once; your data lives in the workspace folder named by `--root` (default: the current directory), which does not need to contain a checkout.
 
 `doctor` reports profile placeholders as actions until the private profile is filled. An agent can guide that process using [the kickstart protocol](Docs/onboarding/AGENT_KICKSTART.md); the same steps are available in the [documentation index](Docs/README.md).
 
@@ -44,11 +44,11 @@ flowchart LR
 
 ## Private data boundary
 
-The generated `config/jobsearch.toml`, all filled `profile/` files, `.env`, `outputs/`, local databases, and onboarding state are ignored. Public templates live only under `profile/templates/generic/`. Never force-add private files to the public repository.
+The generated `config/jobsearch.toml`, all filled `profile/` files, `.env`, `outputs/`, local databases, and onboarding state are ignored. Templates ship inside the package under `jobtracker/resources/` and are copied into a workspace by `init`. Never force-add private files to the public repository.
 
 ## Extending and contributing
 
-Start with [connector contracts](Docs/contracts/README.md) and [connector guides](Docs/connectors/README.md). Install out-of-tree plugins from a local path or Git URL; no PyPI publication is implied for v0.2.0. Reusable changes should be proposed through a public branch and pull request using [CONTRIBUTING.md](CONTRIBUTING.md).
+Start with [connector contracts](Docs/contracts/README.md) and [connector guides](Docs/connectors/README.md). Install out-of-tree plugins from a local path or Git URL; no PyPI publication is implied for v0.3.0. Reusable changes should be proposed through a public branch and pull request using [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

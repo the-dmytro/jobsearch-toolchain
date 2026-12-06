@@ -1,6 +1,6 @@
 # Automation payload contract
 
-`schemas/automation-payload.v1.schema.json` is the authoritative PAYLOAD-V1
+`jobtracker/resources/schemas/automation-payload.v1.schema.json` is the authoritative PAYLOAD-V1
 definition. This page explains fields and workflow but does not override the schema.
 Producers emit `run`, `source_items`, and `opportunities`. The validator reads legacy
 top-level `emails` and `jobs` aliases with warnings and normalizes them to the

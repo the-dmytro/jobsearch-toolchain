@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -22,9 +21,6 @@ class FreshCloneAcceptanceTests(unittest.TestCase):
     def test_neutral_scaffold_runs_idempotently_in_local_sqlite(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            (root / "config").mkdir()
-            shutil.copyfile(ROOT / "config/jobsearch.example.toml", root / "config/jobsearch.example.toml")
-            shutil.copytree(ROOT / "profile/templates", root / "profile/templates")
             scaffold_config(root=root)
             for name in ("cv.md", "preferences.md", "project_evidence.md", "writing_style.md"):
                 (root / "profile" / name).write_text(

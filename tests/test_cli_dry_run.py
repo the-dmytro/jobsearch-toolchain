@@ -9,6 +9,8 @@ from pathlib import Path
 
 from hermetic import subprocess_kwargs
 
+from jobtracker.automation import scaffold_config
+
 
 class CliDryRunTests(unittest.TestCase):
     @property
@@ -100,90 +102,60 @@ class CliDryRunTests(unittest.TestCase):
         self.assertEqual(len(payload["results"]), 4)
 
     def test_prepare_jobboard_run_writes_manifest_and_payloads(self) -> None:
-        import shutil
-
-        profile_dir = Path(__file__).resolve().parent.parent / "profile"
-        profile_dir.mkdir(exist_ok=True)
-        generic_toml = profile_dir / "generic.toml"
-        provider_targets = profile_dir / "provider_targets.toml"
-        created_generic = False
-        created_targets = False
-        if not generic_toml.exists():
-            shutil.copyfile(
-                Path(__file__).resolve().parent.parent / "profile" / "templates" / "generic" / "generic.toml",
-                generic_toml,
+        with tempfile.TemporaryDirectory() as temp_dir, tempfile.TemporaryDirectory() as workspace_dir:
+            root = Path(temp_dir)
+            workspace = Path(workspace_dir)
+            scaffold_config(root=workspace)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "jobtracker",
+                    "prepare-jobboard-run",
+                    "--profile",
+                    "generic",
+                    "--root",
+                    str(workspace),
+                    "--config",
+                    "config/jobsearch.toml",
+                    "--providers",
+                    "example_jsonld",
+                    "--fixture-dir",
+                    str(self.fixture_dir),
+                    "--now",
+                    "2026-04-29T09:00:00+00:00",
+                    "--output-dir",
+                    str(root),
+                    "--no-db",
+                ],
+                **subprocess_kwargs(),
+                text=True,
+                capture_output=True,
+                check=True,
             )
-            created_generic = True
-        if not provider_targets.exists():
-            shutil.copyfile(
-                Path(__file__).resolve().parent.parent
-                / "profile"
-                / "templates"
-                / "generic"
-                / "provider_targets.toml",
-                provider_targets,
-            )
-            created_targets = True
-        try:
-            with tempfile.TemporaryDirectory() as temp_dir:
-                root = Path(temp_dir)
-                result = subprocess.run(
-                    [
-                        sys.executable,
-                        "-m",
-                        "jobtracker",
-                        "prepare-jobboard-run",
-                        "--profile",
-                        "generic",
-                        "--root",
-                        str(Path(__file__).resolve().parent.parent),
-                        "--config",
-                        "config/jobsearch.example.toml",
-                        "--providers",
-                        "example_jsonld",
-                        "--fixture-dir",
-                        str(self.fixture_dir),
-                        "--now",
-                        "2026-04-29T09:00:00+00:00",
-                        "--output-dir",
-                        str(root),
-                        "--no-db",
-                    ],
-                    **subprocess_kwargs(),
-                    text=True,
-                    capture_output=True,
-                    check=True,
-                )
 
-                manifest = json.loads(result.stdout)
-                self.assertEqual(manifest["profile"]["slug"], "generic")
-                self.assertEqual(manifest["providers"], ["example_jsonld"])
-                self.assertEqual(manifest["run"]["run_key"], "job-search-2026-04-29")
-                self.assertEqual(manifest["run"]["status"], "completed")
-                self.assertEqual(manifest["db"]["status"], "skipped")
-                self.assertTrue(Path(manifest["manifest_path"]).exists())
-                self.assertEqual(
-                    manifest["artifacts"]["report_path"],
-                    str(Path(__file__).resolve().parent.parent / "outputs/reports/2026-04-29-job-search.md"),
-                )
-                self.assertEqual(
-                    manifest["artifacts"]["email_body_path"],
-                    str(Path(__file__).resolve().parent.parent / "outputs/reports/2026-04-29-job-search.txt"),
-                )
-                self.assertEqual(len(manifest["provider_runs"]), 1)
-                for provider_run in manifest["provider_runs"]:
-                    self.assertEqual(
-                        provider_run["run_key"], f"{provider_run['provider']}-job-search-2026-04-29"
-                    )
-                    self.assertGreaterEqual(provider_run["opportunities"], 1)
-                    self.assertTrue(Path(provider_run["payload_path"]).exists())
-                    self.assertTrue(Path(provider_run["normalized_payload_path"]).exists())
-                    self.assertTrue(Path(provider_run["deduped_payload_path"]).exists())
-        finally:
-            if created_generic:
-                generic_toml.unlink(missing_ok=True)
-            if created_targets:
-                provider_targets.unlink(missing_ok=True)
+            manifest = json.loads(result.stdout)
+            self.assertEqual(manifest["profile"]["slug"], "generic")
+            self.assertEqual(manifest["providers"], ["example_jsonld"])
+            self.assertEqual(manifest["run"]["run_key"], "job-search-2026-04-29")
+            self.assertEqual(manifest["run"]["status"], "completed")
+            self.assertEqual(manifest["db"]["status"], "skipped")
+            self.assertTrue(Path(manifest["manifest_path"]).exists())
+            self.assertEqual(
+                manifest["artifacts"]["report_path"],
+                str(workspace / "outputs/reports/2026-04-29-job-search.md"),
+            )
+            self.assertEqual(
+                manifest["artifacts"]["email_body_path"],
+                str(workspace / "outputs/reports/2026-04-29-job-search.txt"),
+            )
+            self.assertEqual(len(manifest["provider_runs"]), 1)
+            for provider_run in manifest["provider_runs"]:
+                self.assertEqual(provider_run["run_key"], f"{provider_run['provider']}-job-search-2026-04-29")
+                self.assertGreaterEqual(provider_run["opportunities"], 1)
+                self.assertTrue(Path(provider_run["payload_path"]).exists())
+                self.assertTrue(Path(provider_run["normalized_payload_path"]).exists())
+                self.assertTrue(Path(provider_run["deduped_payload_path"]).exists())
 
     def test_validate_payload_cli_writes_normalized_payload(self) -> None:
         payload = {

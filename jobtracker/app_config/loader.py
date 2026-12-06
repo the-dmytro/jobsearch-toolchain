@@ -14,7 +14,6 @@ except ModuleNotFoundError:
 from .schema import ConfigValidationError, validate_jobsearch_config
 
 DEFAULT_CONFIG_PATH = Path("config/jobsearch.toml")
-EXAMPLE_CONFIG_PATH = Path("config/jobsearch.example.toml")
 LOCAL_CONFIG_SUFFIX = ".local.toml"
 STORE_CONNECTOR_ENV = "JOBTRACKER_STORE_CONNECTOR"
 

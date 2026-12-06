@@ -2,6 +2,22 @@
 
 All notable changes use semantic versions. The project is distributed from signed GitHub tags; PyPI publication is not part of v0.2.0.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- `jobsearch-tracker` builds as a wheel (`[build-system]`, package data); the wheel contains SQL migrations, schemas, config and profile templates (`jobtracker/resources/`) and the provider fixtures (`jobtracker/fixtures/`), so a checkout is no longer needed to run the toolchain.
+- Workspace pin: `init` writes `.jobsearch-workspace.toml` (`toolchain = ">=0.3,<0.4"`, `schema = "<latest migration>"`) and never overwrites an existing one. `doctor` reports an error when the running toolchain does not satisfy the pin, an action item when the workspace schema is older than the packaged migrations (`jobtracker migrate`), and a warning when the pin file is missing.
+- `tests/test_wheel_install.py` builds the wheel, installs it into a clean virtual environment and runs `init`, `doctor` and `benchmark-sources` in an empty folder; CI runs it in the Python job.
+- A test that the Python payload validator and the shipped `automation-payload.v1.schema.json` agree on fixtures.
+
+### Changed
+
+- **Breaking (paths):** packaged resources moved with `git mv`: `db/migrations` to `jobtracker/resources/migrations`, `db/ci` to `jobtracker/resources/ci_sql`, `db/seeds` to `jobtracker/resources/seeds`, `schemas/` to `jobtracker/resources/schemas`, `config/*.example.*` to `jobtracker/resources/config_templates/`, `profile/templates/generic` to `jobtracker/resources/profile_templates/generic`. Code loads them with `importlib.resources`; `init` works in an empty folder.
+- Every subcommand accepts `--root` (default: the current directory) and resolves relative paths from it, including `validate-payload`, `build-local-index`, `dedupe-candidates`, `parse-upwork-alerts`, `fetch-greenhouse-jobs`, `benchmark-sources`, `doctor`, `run` and `calendar`. The library no longer falls back to the repository checkout as a default root.
+- `jobtracker.__version__` comes from package metadata (it was out of step with `pyproject.toml`); both are 0.3.0.
+- `.gitignore` no longer carves out `profile/templates`; any file under `profile/` is private.
+
 ## [0.2.0] - Unreleased
 
 ### Added

@@ -1,6 +1,10 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "jobsearch-tracker"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local-first job search automation, tracking, and analytics tools."
 requires-python = ">=3.10"
 dependencies = [
@@ -39,6 +43,12 @@ jobtracker = "jobtracker.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["jobtracker*"]
+
+[tool.setuptools.package-data]
+jobtracker = [
+  "resources/**/*",
+  "fixtures/**/*",
+]
 
 [tool.coverage.run]
 # Plan gate is line coverage on jobtracker/; branch data is useful locally but

@@ -19,6 +19,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from unittest import mock
 
+from hermetic import CONFIG_TEMPLATES, PROFILE_TEMPLATES
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
 
@@ -29,12 +30,8 @@ from jobtracker.store.generic.memory import MemoryJobStore
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = REPO_ROOT / "jobtracker" / "fixtures" / "provider_fetch"
 TARGETS_PATH = REPO_ROOT / "jobtracker" / "fixtures" / "provider_targets.toml"
-TEMPLATE_DIR = REPO_ROOT / "profile" / "templates" / "generic"
+TEMPLATE_DIR = PROFILE_TEMPLATES / "generic"
 
-# `profile/` is gitignored, so a fresh clone has no templates to seed a root from.
-requires_profile_templates = unittest.skipUnless(
-    TEMPLATE_DIR.exists(), "profile/templates is absent from this checkout"
-)
 NOW = "2026-04-29T09:00:00+00:00"
 
 GENERIC_PROFILE_FILES = [
@@ -139,18 +136,8 @@ class ArgumentParsingTests(unittest.TestCase):
                 self.assertEqual(exit_code, expected)
 
 
-@requires_profile_templates
 class InitAndDoctorCommandTests(CliTestCase):
-    def seed_project(self) -> None:
-        (self.root / "config").mkdir()
-        shutil.copyfile(
-            REPO_ROOT / "config" / "jobsearch.example.toml",
-            self.root / "config" / "jobsearch.example.toml",
-        )
-        shutil.copytree(REPO_ROOT / "profile" / "templates", self.root / "profile" / "templates")
-
     def test_cmd_init_scaffolds_the_project(self) -> None:
-        self.seed_project()
 
         exit_code, payload = run_command(jobtracker_cli.cmd_init, root=str(self.root), force=False)
 
@@ -159,7 +146,6 @@ class InitAndDoctorCommandTests(CliTestCase):
         self.assertTrue((self.root / "profile" / "generic.toml").exists())
 
     def test_cmd_doctor_returns_one_when_the_project_is_incomplete(self) -> None:
-        self.seed_project()
         run_command(jobtracker_cli.cmd_init, root=str(self.root), force=False)
 
         exit_code, report = run_command(
@@ -171,7 +157,6 @@ class InitAndDoctorCommandTests(CliTestCase):
         self.assertIn("profile_placeholders", report["checks"])
 
     def test_cmd_doctor_returns_zero_for_a_complete_project(self) -> None:
-        self.seed_project()
         run_command(jobtracker_cli.cmd_init, root=str(self.root), force=False)
         for relative_path in GENERIC_PROFILE_FILES:
             path = self.root / relative_path
@@ -224,7 +209,7 @@ class FetchCommandTests(CliTestCase):
     def test_fetch_source_uses_config_and_selected_root(self) -> None:
         (self.root / "config").mkdir()
         shutil.copyfile(
-            REPO_ROOT / "config" / "jobsearch.example.toml",
+            CONFIG_TEMPLATES / "jobsearch.example.toml",
             self.root / "config" / "jobsearch.toml",
         )
         payload_out = self.root / "outputs" / "example.payload.json"
@@ -335,7 +320,7 @@ class PayloadCommandTests(CliTestCase):
     def test_upsert_run_uses_configured_sqlite_store(self) -> None:
         (self.root / "config").mkdir()
         shutil.copyfile(
-            REPO_ROOT / "config/jobsearch.example.toml",
+            CONFIG_TEMPLATES / "jobsearch.example.toml",
             self.root / "config/jobsearch.toml",
         )
         payload_path = self.write_payload(
@@ -705,14 +690,7 @@ provider_slug = "example"
 
 
 class RunPipelineCommandTests(CliTestCase):
-    @requires_profile_templates
     def test_cmd_run_executes_a_dry_run_pipeline(self) -> None:
-        (self.root / "config").mkdir()
-        shutil.copyfile(
-            REPO_ROOT / "config" / "jobsearch.example.toml",
-            self.root / "config" / "jobsearch.example.toml",
-        )
-        shutil.copytree(REPO_ROOT / "profile" / "templates", self.root / "profile" / "templates")
         run_command(jobtracker_cli.cmd_init, root=str(self.root), force=False)
         previous = Path.cwd()
         self.addCleanup(os.chdir, previous)
@@ -735,7 +713,7 @@ class RunPipelineCommandTests(CliTestCase):
     def test_cmd_run_rejects_unknown_pipelines(self) -> None:
         (self.root / "config").mkdir()
         shutil.copyfile(
-            REPO_ROOT / "config" / "jobsearch.example.toml",
+            CONFIG_TEMPLATES / "jobsearch.example.toml",
             self.root / "config" / "jobsearch.toml",
         )
 
