@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from hermetic import set_up_module as setUpModule  # noqa: F401
 from hermetic import tear_down_module as tearDownModule  # noqa: F401
@@ -352,6 +353,16 @@ class ScanPiiTests(unittest.TestCase):
         code, _, err = run_cli(
             "scan-pii", "--root", str(self.root), "--mode", "workspace", "--deny-list", str(deny)
         )
+        self.assertEqual(code, 1)
+        self.assertIn("deny-list pattern", err)
+
+    def test_default_deny_list_is_ignored_in_workspace_mode(self) -> None:
+        self._add("notes.md", "mentions Zed Example here\n")
+        (self.root / ".pii-denylist.txt").write_text("Zed Example\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"PII_DENYLIST": "Zed Example"}):
+            code, _, err = run_cli("scan-pii", "--root", str(self.root), "--mode", "workspace")
+        self.assertEqual(code, 0, err)
+        code, _, err = run_cli("scan-pii", "--root", str(self.root), "--mode", "public")
         self.assertEqual(code, 1)
         self.assertIn("deny-list pattern", err)
 

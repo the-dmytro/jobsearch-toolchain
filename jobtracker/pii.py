@@ -189,7 +189,7 @@ def scan_content(text: str, label: str, patterns: list[str] | None) -> list[str]
 
 
 def scan_workspace_content(text: str, label: str, patterns: list[str] | None) -> list[str]:
-    """Workspace mode: secrets and conflict markers; deny-list only when one is configured."""
+    """Workspace mode: secrets and conflict markers; deny-list only when passed explicitly."""
     hits = scan_generic_text(text, label)
     if patterns:
         hits = scan_text(text, patterns, label) + hits
@@ -225,8 +225,14 @@ def main(argv: list[str] | None = None, *, default_mode: str | None = None, prog
 
     root: Path = args.root
     mode = args.mode or detect_mode(root)
-    denylist = args.denylist if args.denylist is not None else root / DEFAULT_DENYLIST
-    patterns = load_patterns(denylist)
+    if mode == "workspace" and args.denylist is None:
+        # A private workspace tracks its owner's own details on purpose, and its
+        # .pii-denylist.txt lists exactly those details for public repositories.
+        # Apply a deny-list here only when one is passed explicitly.
+        patterns = None
+    else:
+        denylist = args.denylist if args.denylist is not None else root / DEFAULT_DENYLIST
+        patterns = load_patterns(denylist)
     violations: list[str] = []
     if patterns is None and mode == "public":
         print(
