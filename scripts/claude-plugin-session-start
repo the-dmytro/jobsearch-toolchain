@@ -1,0 +1,57 @@
+#!/bin/sh
+# SessionStart hook for the Claude Code plugin distribution.
+#
+# When the `jobtracker` CLI is not on PATH (cloud sessions and local plugin users alike),
+# install it from the plugin's own source into a private virtual environment under the
+# plugin data directory and expose it on PATH through CLAUDE_ENV_FILE. The runtime is
+# reinstalled when its version differs from the plugin's. Failures are reported and
+# never block the session: skills treat a missing CLI as degraded status.
+
+set -u
+
+command -v jobtracker >/dev/null 2>&1 && exit 0
+
+plugin_root=${CLAUDE_PLUGIN_ROOT:-}
+[ -n "$plugin_root" ] && [ -f "$plugin_root/pyproject.toml" ] || exit 0
+
+data_root=${CLAUDE_PLUGIN_DATA:-${HOME}/.cache/jobsearch-plugin}
+runtime=$data_root/runtime
+wanted=$(sed -n 's/^version = "\(.*\)"/\1/p' "$plugin_root/pyproject.toml" | head -n 1)
+
+installed=
+if [ -x "$runtime/bin/jobtracker" ]; then
+    installed=$("$runtime/bin/python" -c \
+        'from importlib.metadata import version; print(version("jobsearch-tracker"))' 2>/dev/null)
+fi
+
+if [ ! -x "$runtime/bin/jobtracker" ] || [ "$installed" != "$wanted" ]; then
+    python_command=
+    for candidate in ${PYTHON:-} python3.14 python3.13 python3.12 python3.11 python3.10 python3; do
+        if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
+            python_command=$candidate
+            break
+        fi
+    done
+    if [ -z "$python_command" ]; then
+        printf 'jobsearch plugin: Python 3.10+ not found; continuing in degraded mode\n' >&2
+        exit 0
+    fi
+    rm -rf "$runtime"
+    mkdir -p "$data_root" && "$python_command" -m venv "$runtime" >/dev/null 2>&1 || {
+        printf 'jobsearch plugin: CLI install failed; continuing in degraded mode\n' >&2
+        exit 0
+    }
+    pip_install() {
+        "$runtime/bin/python" -m pip install --disable-pip-version-check --no-input --quiet "$@" >/dev/null 2>&1
+    }
+    pip_install "$plugin_root[postgres,supabase]" || pip_install "$plugin_root"
+    if [ ! -x "$runtime/bin/jobtracker" ]; then
+        printf 'jobsearch plugin: CLI install failed; continuing in degraded mode\n' >&2
+        exit 0
+    fi
+fi
+
+if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+    printf 'export PATH="%s/bin:$PATH"\n' "$runtime" >> "$CLAUDE_ENV_FILE"
+fi
+exit 0

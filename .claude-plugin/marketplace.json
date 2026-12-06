@@ -1,0 +1,17 @@
+{
+  "name": "jobsearch-toolchain",
+  "owner": {
+    "name": "the-dmytro"
+  },
+  "metadata": {
+    "description": "JobSearch toolchain distributed as a Claude Code plugin."
+  },
+  "plugins": [
+    {
+      "name": "jobsearch",
+      "source": "./",
+      "description": "Agent skills and the jobtracker CLI for a local-first job search, with a private workspace for your data.",
+      "category": "productivity"
+    }
+  ]
+}

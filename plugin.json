@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jobsearch",
+  "version": "0.3.0",
+  "description": "Agent skills and the jobtracker CLI for a local-first job search: setup, environment, runs, mail intake and CRM analytics. Personal data stays in your own private workspace.",
+  "author": {
+    "name": "the-dmytro"
+  },
+  "homepage": "https://github.com/the-dmytro/jobsearch-toolchain",
+  "keywords": [
+    "job-search",
+    "jobtracker",
+    "automation",
+    "crm",
+    "workspace"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "JobSearch",
+        "shortDescription": "Local-first job search skills and the jobtracker CLI, with a private workspace for your data."
+      }
+    },
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "JobSearch"
+    }
+  }
+}
