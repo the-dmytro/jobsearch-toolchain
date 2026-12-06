@@ -2,7 +2,7 @@
 
 All notable changes use semantic versions. The project is distributed from signed GitHub tags; PyPI publication is not part of v0.2.0.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-06
 
 ### Added
 
@@ -31,7 +31,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - `jobtracker.__version__` comes from package metadata (it was out of step with `pyproject.toml`); both are 0.3.0.
 - `.gitignore` no longer carves out `profile/templates`; any file under `profile/` is private.
 
-## [0.2.0] - Unreleased
+## [0.2.0] - Not tagged; first published in 0.3.0
 
 ### Added
 
