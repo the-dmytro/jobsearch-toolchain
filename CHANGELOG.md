@@ -17,6 +17,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - Work-model inference uses a locale-keyed table (`WORK_MODEL_TERMS`: English, Ukrainian, Spanish) instead of a flat list; `_infer_work_model` accepts an optional `locales` argument.
 - RSS source options: `company_path`, `channel_company_path`, `location_path`, `work_model_path`, `work_model_map`, `department_path` and `company_title_separator`; a response that is not an RSS channel now yields a partial run.
 - HTML source card options: `item_selector`, `title_selector`, `company_selector`, `location_selector`, `summary_selector`, `require_items`, `strip_query` and `engagement_type`.
+- Sitemap source option `jsonld_details` (with `detail_limit`) enriches matching URLs from the detail page's JobPosting JSON-LD; the sitemap URL stays the identity.
 
 ### Changed
 

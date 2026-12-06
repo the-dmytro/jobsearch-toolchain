@@ -36,6 +36,8 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
   `title_selector`, `company_selector`, `location_selector`, and `summary_selector`.
   Without a card selector the link is the root. Use `require_items` for pages
   expected to have cards, and `strip_query` only if query strings carry no identity.
+- Sitemap can enrich matching URLs with `jsonld_details = true` up to the detail
+  limit. The detail page is expected to contain one JobPosting.
 
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
