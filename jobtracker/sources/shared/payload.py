@@ -117,10 +117,12 @@ def _build_payload(
     return payload
 
 
-def _payload_path(provider_slug: str, run_key: str, payload_out: str | Path | None) -> Path | None:
+def _payload_path(
+    provider_slug: str, run_key: str, payload_out: str | Path | None, root: Path | None = None
+) -> Path | None:
     if payload_out:
         return Path(payload_out)
-    return DEFAULT_OUTPUT_DIR / f"{provider_slug}-{run_key}.payload.json"
+    return (root or Path()) / DEFAULT_OUTPUT_DIR / f"{provider_slug}-{run_key}.payload.json"
 
 
 def _write_payload(path: Path | None, payload: dict[str, Any]) -> Path | None:
