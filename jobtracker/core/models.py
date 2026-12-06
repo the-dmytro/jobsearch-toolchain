@@ -5,6 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
+OPPORTUNITY_TYPES = ("employment", "freelance_project")
+
 
 @dataclass(frozen=True)
 class ConnectorBuildContext:
@@ -92,6 +94,7 @@ class Candidate:
     first_seen_at: str | None = None
     last_seen_at: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
+    opportunity_type: str = "employment"
 
     def source_item_id(self, provider_slug: str) -> str:
         return f"{provider_slug}:{self.external_id}"
@@ -110,7 +113,7 @@ class Candidate:
 
     def as_opportunity(self, provider_slug: str) -> dict[str, Any]:
         return {
-            "opportunity_type": "employment",
+            "opportunity_type": self.opportunity_type,
             "external_id": self.external_id,
             "title": self.title,
             "company": self.company,

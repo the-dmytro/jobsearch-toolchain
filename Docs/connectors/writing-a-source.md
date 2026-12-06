@@ -17,6 +17,10 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
 - `json_api` board sources read `applyUrl`, `workplaceType`, `isRemote` and
   `publishedAt` when present, and `company_names` maps a board token to a
   company name when the job carries none.
+- Set `opportunity_type = "freelance_project"` for feeds dedicated to projects
+  (the default is `employment`). Source items and opportunities still pass
+  through the normal payload contract. Set `engagement_type` on the source (for
+  example `"Contract"`) if the kind supports it; nothing is assumed.
 
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
