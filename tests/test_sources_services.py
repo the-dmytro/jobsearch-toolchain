@@ -36,7 +36,7 @@ def _registered_slugs() -> set[str]:
 class ServiceSourceRegistrationTests(unittest.TestCase):
     def test_builtin_service_connectors_are_registered(self) -> None:
         self.assertLessEqual(
-            {"ashby", "djinni", "dou", "greenhouse", "lever", "workua"},
+            {"ashby", "djinni", "dou", "greenhouse", "lever", "personio", "workable", "workua"},
             _registered_slugs(),
         )
 

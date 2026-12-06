@@ -371,7 +371,16 @@ def _load_source_entry_point(entry_point: Any) -> ConnectorSpec:
 
 
 def _register_builtin_sources() -> None:
-    from jobtracker.sources.services import ashby, djinni, dou, greenhouse, lever, workua  # noqa: F401
+    from jobtracker.sources.services import (  # noqa: F401
+        ashby,
+        djinni,
+        dou,
+        greenhouse,
+        lever,
+        personio,
+        workable,
+        workua,
+    )
 
 
 _register_builtin_sources()

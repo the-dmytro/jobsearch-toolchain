@@ -12,6 +12,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - A test that the Python payload validator and the shipped `automation-payload.v1.schema.json` agree on fixtures.
 - `json_api` board sources read `applyUrl`, `workplaceType`, `isRemote` and `publishedAt`, accept `company_names` (token to company), and keep jobs without an `id` distinct by URL.
 - Source option `opportunity_type` (`employment` default, `freelance_project`); the allowed values live in `jobtracker.core.models.OPPORTUNITY_TYPES` and are validated in config; `Candidate` carries `opportunity_type`.
+- Workable and Personio public-ATS sources (`workable`, `personio`, with fixtures and provider targets); `[sources.<slug>]` may omit `kind` to configure a registered source.
 
 ### Changed
 

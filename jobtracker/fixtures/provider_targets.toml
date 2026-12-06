@@ -33,3 +33,11 @@ default_max_boards = 10
 [providers.lever]
 manual_board_tokens = ["default"]
 default_max_boards = 10
+
+[providers.workable]
+manual_board_tokens = ["fixture"]
+default_max_boards = 10
+
+[providers.personio]
+manual_board_tokens = ["fixture"]
+default_max_boards = 10

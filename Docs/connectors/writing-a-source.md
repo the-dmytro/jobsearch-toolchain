@@ -30,6 +30,10 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
 
 Implement `JobSource.discover(ctx)` and `health(ctx)` in `jobtracker/sources/services/`, then use `@register_source`. The host owns payload construction and validation.
 
+Use a registered source's slug as the `[sources.<slug>]` table name and omit
+`kind` to configure its options. Workable and Personio accept public employer
+slugs in `board_tokens`; Personio can optionally map tokens to `company_names`.
+
 ## Plugin factory
 
 ```toml
