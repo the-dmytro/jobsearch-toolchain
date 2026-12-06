@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from jobtracker.core.models import Candidate, CollectionContext
@@ -47,7 +48,7 @@ class JsonApiSource:
             return None
         job_id = item.get("id")
         external_id = (
-            f"{self.external_id_prefix}{token}:{job_id}"
+            f"{self.external_id_prefix}{token}:{job_id or source_url}"
             if self.external_id_prefix
             else str(job_id or source_url)
         )
@@ -67,14 +68,19 @@ class JsonApiSource:
             external_id=external_id,
             title=title,
             source_url=source_url,
-            apply_url=source_url,
+            apply_url=clean_url(item.get("applyUrl")) or source_url,
             company=company or None,
             location=location or None,
-            work_model=_infer_work_model(location, content),
+            work_model=_infer_work_model(
+                item.get("workplaceType"), "remote" if item.get("isRemote") is True else None
+            )
+            or _infer_work_model(location, content),
             seniority=_infer_seniority(title),
             summary=_excerpt(content),
             description=content or None,
-            first_seen_at=_optional_iso(item.get("first_published") or item.get("createdAt")),
+            first_seen_at=_optional_iso(
+                item.get("first_published") or item.get("publishedAt") or item.get("createdAt")
+            ),
             last_seen_at=_optional_iso(
                 item.get("updated_at") or item.get("updatedAt") or item.get("first_published")
             ),
@@ -104,6 +110,9 @@ class JsonApiSource:
                         continue
                     candidate = self._parse_job(item, token, lane, metrics)
                     if candidate:
+                        company = (opts.get("company_names") or {}).get(token)
+                        if company and not candidate.company:
+                            candidate = replace(candidate, company=company)
                         candidates.append(candidate)
             except Exception as exc:
                 blockers.append(f"{self.slug} board {token} failed: {exc}")

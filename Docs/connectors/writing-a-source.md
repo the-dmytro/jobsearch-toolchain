@@ -14,6 +14,10 @@ exclude_terms = ["intern"]
 
 Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sitemap`, and `csv`.
 
+- `json_api` board sources read `applyUrl`, `workplaceType`, `isRemote` and
+  `publishedAt` when present, and `company_names` maps a board token to a
+  company name when the job carries none.
+
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
 ```

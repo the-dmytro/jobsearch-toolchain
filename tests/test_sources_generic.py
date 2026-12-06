@@ -325,6 +325,29 @@ class JsonApiSourceTests(GenericSourceTestCase):
         self.assertEqual(status, "completed")
         self.assertEqual(len(candidates), 1)
 
+    def test_board_jobs_without_ids_keep_distinct_urls(self) -> None:
+        url = "https://boards.example.com/api/acme/jobs"
+        jobs = [
+            {
+                "title": "Senior iOS Engineer",
+                "jobUrl": f"https://boards.example.com/jobs/{job}",
+                "applyUrl": f"https://boards.example.com/jobs/{job}/application",
+                "workplaceType": "Hybrid",
+            }
+            for job in ("one", "two")
+        ]
+        ctx = self.context(
+            routes={url: self.write("board.json", json.dumps({"jobs": jobs}))},
+            options={"board_tokens": ["acme"], "company_names": {"acme": "Acme"}},
+        )
+        candidates, status, _ = self.build_source().discover(ctx)
+
+        self.assertEqual(status, "completed")
+        self.assertEqual(len({candidate.external_id for candidate in candidates}), 2)
+        self.assertEqual(candidates[0].company, "Acme")
+        self.assertEqual(candidates[0].work_model, "Hybrid")
+        self.assertEqual(candidates[0].apply_url, jobs[0]["applyUrl"])
+
     def test_failing_board_becomes_partial_blocker(self) -> None:
         ctx = self.context(routes={}, options={"board_tokens": ["acme"]})
 
