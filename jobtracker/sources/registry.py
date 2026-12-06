@@ -376,6 +376,7 @@ def _register_builtin_sources() -> None:
         djinni,
         dou,
         greenhouse,
+        hacker_news,
         lever,
         personio,
         workable,

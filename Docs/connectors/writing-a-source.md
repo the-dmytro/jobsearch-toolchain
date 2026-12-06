@@ -33,6 +33,11 @@ Implement `JobSource.discover(ctx)` and `health(ctx)` in `jobtracker/sources/ser
 Use a registered source's slug as the `[sources.<slug>]` table name and omit
 `kind` to configure its options. Workable and Personio accept public employer
 slugs in `board_tokens`; Personio can optionally map tokens to `company_names`.
+The `hacker-news` source reads the latest monthly "Who is hiring?" thread
+through the public Hacker News and Algolia APIs. Posts are kept only when they
+match the configured `role_lane` (`include_terms` / `exclude_terms`; the source
+has no built-in keywords). `max_comments` (default and cap 500) limits how many
+indexed top-level comments are checked; hitting the cap makes the run partial.
 
 ## Plugin factory
 
