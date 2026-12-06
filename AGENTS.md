@@ -11,7 +11,7 @@ Non-negotiable boundaries:
 - Keep repository config environment-agnostic; environment-specific choices live in that environment's variables.
 - Never infer the database provider from the protocol (PostgreSQL is not Supabase). Offer provider-specific connectors only when the hosting is declared or the user says so.
 - Validate automation payloads against `jobtracker/resources/schemas/automation-payload.v1.schema.json`.
-- Keep the Python and optional CRM layers independent.
+- The CRM is a separate repository (https://github.com/the-dmytro/jobsearch-crm); schema changes here must keep its schema contract passing.
 - Before any public commit or PR, run the complete gates in `Docs/contributing/RELEASE_CHECKLIST.md`, including `python3 scripts/scan_pii.py`.
 
 Reusable changes go to a public branch and PR. Personal overlays consume public releases and must never be pushed to the public remote.

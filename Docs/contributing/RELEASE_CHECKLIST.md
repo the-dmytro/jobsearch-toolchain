@@ -20,7 +20,7 @@
 
 ## Optional CRM
 
-- [ ] Node.js 20: `npm ci`, Vitest, ESLint, and production build pass.
+- [ ] If migrations changed, update and bump `schema-compat.json` in [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm) and check its schema-contract CI.
 
 ## Fresh clone
 

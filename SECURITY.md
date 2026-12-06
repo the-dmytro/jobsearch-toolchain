@@ -15,7 +15,7 @@ Do not open public issues for security vulnerabilities.
 ## Scope
 
 - SQL injection in `jobtracker/store/` query paths
-- Authentication bypass in `crm/` middleware or RLS policies
+- Authentication bypass in RLS policies defined by the migrations (CRM middleware issues belong in [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm))
 - Credential leakage in logs, error messages, or committed files
 
 ## Out of scope

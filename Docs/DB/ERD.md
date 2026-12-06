@@ -61,7 +61,7 @@ erDiagram
 
 ## Analytics views → CRM
 
-Defined in `jobtracker/resources/migrations/006_analytics_views.sql` (`security_invoker = true` so RLS still applies). Consumed by `crm/lib/analytics.ts` and dashboard/insights components.
+Defined in `jobtracker/resources/migrations/006_analytics_views.sql` (`security_invoker = true` so RLS still applies). Consumed by [`lib/analytics.ts`](https://github.com/the-dmytro/jobsearch-crm/blob/main/lib/analytics.ts) and the dashboard/insights components in [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm).
 
 | View | What it aggregates | CRM consumer |
 |------|--------------------|--------------|
@@ -72,7 +72,7 @@ Defined in `jobtracker/resources/migrations/006_analytics_views.sql` (`security_
 | `v_pipeline_aging` | Open applications with `days_in_stage` | `PipelineAgingCard` |
 | `v_score_outcomes` | Evaluation score buckets with offer / resolved counts | Insights page (`InsightsPage` score distribution chart via `fetchInsightsBundle`) |
 
-Dashboard wiring: `crm/components/dashboard/dashboard-page.tsx` loads the funnel, weekly, source, and aging views. Insights: `crm/components/insights/insights-page.tsx` loads `v_score_outcomes` plus table-level outcome/compensation queries.
+Dashboard wiring: [`components/dashboard/dashboard-page.tsx`](https://github.com/the-dmytro/jobsearch-crm/blob/main/components/dashboard/dashboard-page.tsx) loads the funnel, weekly, source, and aging views. Insights: [`components/insights/insights-page.tsx`](https://github.com/the-dmytro/jobsearch-crm/blob/main/components/insights/insights-page.tsx) loads `v_score_outcomes` plus table-level outcome/compensation queries.
 
 ```mermaid
 flowchart LR

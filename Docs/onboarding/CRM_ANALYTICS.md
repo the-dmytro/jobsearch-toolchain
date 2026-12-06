@@ -1,13 +1,9 @@
 # Optional CRM and analytics
 
-The Python core and SQLite workflow do not need the CRM. The existing Next.js CRM is optional and requires Node.js 20, hosted Supabase Auth, and the PostgreSQL schema/analytics views.
+The CRM is an optional Next.js UI over the PostgreSQL schema and analytics views. It lives in its own repository: [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm).
 
-```bash
-cd crm
-npm ci
-npm test
-npm run lint
-npm run build
-```
+The Python core and SQLite workflow do not need it. The CRM needs Node.js 20, hosted Supabase Auth, and the schema owned by this repository: apply the migrations with `jobtracker migrate` first. Its compatibility with the schema is pinned in its `schema-compat.json`.
 
-Configure the CRM with ignored environment files described in `crm/README.md`. A local Supabase/Docker stack is an advanced testing option, not the standard path.
+Setup guide: [jobsearch-crm docs/SETUP.md](https://github.com/the-dmytro/jobsearch-crm/blob/main/docs/SETUP.md).
+
+For the tables and views it reads, see the [ERD](../DB/ERD.md).

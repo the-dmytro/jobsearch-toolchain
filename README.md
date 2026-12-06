@@ -40,7 +40,14 @@ flowchart LR
 - Connector factories and plugin entry points for sources, mail, stores, and notifiers.
 - Idempotent local SQLite persistence plus replayable JSON payload artifacts.
 - PostgreSQL migrations and analytics views, with hosted Supabase supported as a PostgreSQL provider.
-- Optional Next.js CRM requiring Node.js 20 and hosted Supabase.
+- Optional Next.js CRM in a [separate repository](https://github.com/the-dmytro/jobsearch-crm) (see Related repositories).
+
+## Related repositories
+
+- [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm): optional Next.js UI over the PostgreSQL schema. It requires migrations applied with `jobtracker migrate`; its compatibility with this schema is pinned in its `schema-compat.json`.
+- Your private workspace: a separate private folder or repository that holds your config, profile, `.env` and outputs, created with `jobtracker init --root <dir>`. Plugin-based setup is coming in a follow-up.
+
+The ERD and DB docs stay here because this repository owns the schema.
 
 ## Private data boundary
 

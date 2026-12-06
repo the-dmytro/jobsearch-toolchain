@@ -22,10 +22,3 @@ __pycache__/
 .venv/
 .coverage
 *.egg-info/
-
-# Next.js CRM
-crm/.next/
-crm/node_modules/
-crm/.env.local
-crm/.env*.local
-!crm/.env.example
