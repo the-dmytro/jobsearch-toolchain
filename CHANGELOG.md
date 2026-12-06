@@ -18,6 +18,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - RSS source options: `company_path`, `channel_company_path`, `location_path`, `work_model_path`, `work_model_map`, `department_path` and `company_title_separator`; a response that is not an RSS channel now yields a partial run.
 - HTML source card options: `item_selector`, `title_selector`, `company_selector`, `location_selector`, `summary_selector`, `require_items`, `strip_query` and `engagement_type`.
 - Sitemap source option `jsonld_details` (with `detail_limit`) enriches matching URLs from the detail page's JobPosting JSON-LD; the sitemap URL stays the identity.
+- `scripts/check_docs.py` accepts an optional private placeholder vocabulary (`--vocabulary` / `CHECK_DOCS_VOCABULARY`, scope folder `--vocabulary-scope` / `CHECK_DOCS_VOCABULARY_SCOPE`, default `profile`); without a file it is a no-op. Example: `examples/check-docs-vocabulary.example.toml`.
 
 ### Changed
 
