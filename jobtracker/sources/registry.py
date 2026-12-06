@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, TypeVar
@@ -264,6 +265,9 @@ def collect_provider_run(
         candidates, status, blockers = source.discover(ctx)
     finally:
         fetcher.close()
+    opportunity_type = options.get("opportunity_type")
+    if opportunity_type:
+        candidates = [replace(c, opportunity_type=opportunity_type) for c in candidates]
 
     finished_at = now or utc_now()
     if finished_at.tzinfo is None:

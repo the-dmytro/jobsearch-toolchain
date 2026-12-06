@@ -173,6 +173,16 @@ class ValidateJobsearchConfigTests(unittest.TestCase):
         self.assertEqual(validated["sources"], {})
         self.assertEqual(validated["mail"], {})
 
+    def test_source_opportunity_type_is_validated(self) -> None:
+        base = {"store": {"backend": "sqlite"}}
+        for value in ("employment", "freelance_project"):
+            validated = validate_jobsearch_config(
+                {**base, "sources": {"x": {"kind": "rss", "opportunity_type": value}}}
+            )
+            self.assertEqual(validated["sources"]["x"]["opportunity_type"], value)
+        with self.assertRaises(ConfigValidationError):
+            validate_jobsearch_config({**base, "sources": {"x": {"kind": "rss", "opportunity_type": "gig"}}})
+
     def test_providers_are_required_for_a_pipeline(self) -> None:
         with self.assertRaises(ConfigValidationError):
             validate_jobsearch_config(

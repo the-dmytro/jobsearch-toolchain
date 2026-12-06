@@ -11,6 +11,7 @@ All notable changes use semantic versions. The project is distributed from signe
 - `tests/test_wheel_install.py` builds the wheel, installs it into a clean virtual environment and runs `init`, `doctor` and `benchmark-sources` in an empty folder; CI runs it in the Python job.
 - A test that the Python payload validator and the shipped `automation-payload.v1.schema.json` agree on fixtures.
 - `json_api` board sources read `applyUrl`, `workplaceType`, `isRemote` and `publishedAt`, accept `company_names` (token to company), and keep jobs without an `id` distinct by URL.
+- Source option `opportunity_type` (`employment` default, `freelance_project`); the allowed values live in `jobtracker.core.models.OPPORTUNITY_TYPES` and are validated in config; `Candidate` carries `opportunity_type`.
 
 ### Changed
 

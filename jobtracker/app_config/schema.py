@@ -5,6 +5,8 @@ import warnings
 from pathlib import Path
 from typing import Any
 
+from ..core.models import OPPORTUNITY_TYPES
+
 PLACEHOLDER_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
@@ -142,6 +144,10 @@ def validate_jobsearch_config(data: dict[str, Any]) -> dict[str, Any]:
     }
     for slug, source in sources.items():
         source["kind"] = _require_str(source.get("kind"), f"sources.{slug}.kind").lower()
+        if "opportunity_type" in source and source["opportunity_type"] not in OPPORTUNITY_TYPES:
+            raise ConfigValidationError(
+                f"sources.{slug}.opportunity_type must be one of: {', '.join(OPPORTUNITY_TYPES)}"
+            )
 
     mail_raw = _require_mapping(root.get("mail", {}), "mail")
     mail = dict(mail_raw)

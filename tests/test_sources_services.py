@@ -149,5 +149,37 @@ class GreenhouseFixtureRunTests(unittest.TestCase):
         self.assertGreaterEqual(len(result.candidates), 1)
 
 
+class OpportunityTypeTests(unittest.TestCase):
+    def collect(self, extra: str):
+        with tempfile.TemporaryDirectory() as temp:
+            targets = Path(temp) / "targets.toml"
+            targets.write_text(
+                '[role_lane]\ninclude_terms = ["engineer"]\n\n[providers.projects]\nkind = "jsonld"\n'
+                'listing_url = "https://jobs.example.invalid/projects"\n' + extra,
+                encoding="utf-8",
+            )
+            return collect_provider_run(
+                "projects", dry_run=True, fixture_dir=FIXTURE_DIR, targets_path=targets, now=NOW
+            )
+
+    def test_source_option_marks_candidates_as_freelance_projects(self) -> None:
+        result = self.collect('opportunity_type = "freelance_project"\n')
+
+        self.assertGreaterEqual(len(result.candidates), 1)
+        for candidate in result.candidates:
+            self.assertEqual(candidate.opportunity_type, "freelance_project")
+            self.assertEqual(candidate.as_opportunity("projects")["opportunity_type"], "freelance_project")
+
+    def test_default_is_employment_and_no_engagement_type_is_invented(self) -> None:
+        default = self.collect("")
+        freelance = self.collect('opportunity_type = "freelance_project"\n')
+
+        self.assertEqual({c.opportunity_type for c in default.candidates}, {"employment"})
+        self.assertEqual(
+            [c.engagement_type for c in freelance.candidates],
+            [c.engagement_type for c in default.candidates],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
