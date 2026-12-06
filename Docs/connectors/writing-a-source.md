@@ -32,6 +32,10 @@ Supported generic kinds are `rss`, `jsonld`, `html`, `json_api`/`json-api`, `sit
   values, and `work_model_map` translates a feed's own work-model words (for
   example `{ "office-only" = "On-site" }`). `company_title_separator` splits a
   company prefix from the job title.
+- HTML can read a card selected by `item_selector`, with related `link_selector`,
+  `title_selector`, `company_selector`, `location_selector`, and `summary_selector`.
+  Without a card selector the link is the root. Use `require_items` for pages
+  expected to have cards, and `strip_query` only if query strings carry no identity.
 
 ```bash
 .venv/bin/python -m jobtracker fetch-source example_board --dry-run
