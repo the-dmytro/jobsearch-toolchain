@@ -1,0 +1,29 @@
+{
+  "name": "Example Talent",
+  "jobs": [
+    {
+      "title": "Senior Swift Software Engineer",
+      "shortcode": "ABC123",
+      "url": "https://apply.workable.com/j/ABC123",
+      "application_url": "https://apply.workable.com/j/ABC123/apply",
+      "telecommuting": true,
+      "employment_type": "Full-time",
+      "published_on": "2026-04-20",
+      "department": "Engineering",
+      "description": "<p>Develop and maintain the iOS app.</p>",
+      "locations": [{"city": "Paris", "country": "France"}]
+    },
+    {
+      "title": "Senior Swift Software Engineer",
+      "shortcode": "ABC123",
+      "url": "https://apply.workable.com/j/ABC123",
+      "application_url": "https://apply.workable.com/j/ABC123/apply",
+      "telecommuting": true,
+      "employment_type": "Full-time",
+      "published_on": "2026-04-20",
+      "department": "Engineering",
+      "description": "<p>Develop and maintain the iOS app.</p>",
+      "locations": [{"city": "Berlin", "country": "Germany"}]
+    }
+  ]
+}

@@ -143,7 +143,8 @@ def validate_jobsearch_config(data: dict[str, Any]) -> dict[str, Any]:
         for slug, value in sources_raw.items()
     }
     for slug, source in sources.items():
-        source["kind"] = _require_str(source.get("kind"), f"sources.{slug}.kind").lower()
+        if "kind" in source:
+            source["kind"] = _require_str(source["kind"], f"sources.{slug}.kind").lower()
         if "opportunity_type" in source and source["opportunity_type"] not in OPPORTUNITY_TYPES:
             raise ConfigValidationError(
                 f"sources.{slug}.opportunity_type must be one of: {', '.join(OPPORTUNITY_TYPES)}"

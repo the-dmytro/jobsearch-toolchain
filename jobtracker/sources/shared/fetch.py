@@ -128,6 +128,10 @@ class FixtureFetcher:
             return self._fixture_dir / "lever_default.json"
         if "api.ashbyhq.com" in host:
             return self._fixture_dir / "ashby_default.json"
+        if host == "www.workable.com" and path == "/api/accounts/fixture":
+            return self._fixture_dir / "workable_fixture.json"
+        if host == "fixture.jobs.personio.com" and path == "/xml":
+            return self._fixture_dir / "personio_fixture.xml"
         if host.endswith("example.invalid"):
             return self._fixture_dir / "example_jsonld.html"
         raise FileNotFoundError(f"No fixture mapped for {url}")
