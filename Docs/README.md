@@ -11,7 +11,7 @@ Choose the smallest path that matches the setup. The standard path is Python plu
 5. [Optional interview calendar](onboarding/CALENDAR.md)
 6. [Local storage](onboarding/STORAGE.md)
 7. [Optional PostgreSQL and Supabase](DB/SUPABASE_JOB_TRACKER.md) and [shared store across environments](DB/SHARED_STORE.md)
-8. [Optional CRM and analytics](onboarding/CRM_ANALYTICS.md)
+8. [Optional CRM and analytics](onboarding/CRM_ANALYTICS.md) (pointer to the separate CRM repository)
 9. [Notifications and automation](onboarding/AUTOMATION.md)
 10. [Environment setup](onboarding/ENVIRONMENT_SETUP.md)
 11. [Troubleshooting](onboarding/TROUBLESHOOTING.md)

@@ -13,6 +13,7 @@ All notable changes use semantic versions. The project is distributed from signe
 
 ### Changed
 
+- **Breaking:** the CRM moved to the [jobsearch-crm repository](https://github.com/the-dmytro/jobsearch-crm); `crm/` is removed from this repository and its CI job is gone. This repository keeps the schema, migrations and ERD.
 - **Breaking (paths):** packaged resources moved with `git mv`: `db/migrations` to `jobtracker/resources/migrations`, `db/ci` to `jobtracker/resources/ci_sql`, `db/seeds` to `jobtracker/resources/seeds`, `schemas/` to `jobtracker/resources/schemas`, `config/*.example.*` to `jobtracker/resources/config_templates/`, `profile/templates/generic` to `jobtracker/resources/profile_templates/generic`. Code loads them with `importlib.resources`; `init` works in an empty folder.
 - Every subcommand accepts `--root` (default: the current directory) and resolves relative paths from it, including `validate-payload`, `build-local-index`, `dedupe-candidates`, `parse-upwork-alerts`, `fetch-greenhouse-jobs`, `benchmark-sources`, `doctor`, `run` and `calendar`. The library no longer falls back to the repository checkout as a default root.
 - `jobtracker.__version__` comes from package metadata (it was out of step with `pyproject.toml`); both are 0.3.0.

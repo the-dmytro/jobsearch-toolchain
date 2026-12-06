@@ -51,7 +51,7 @@ The test URL must be local and must never equal the production URL.
 
 ## Optional CRM
 
-The CRM requires Node.js 20 and hosted Supabase Auth plus the PostgreSQL analytics views. It is not needed for collection, SQLite tracking, payload replay, reports, or connector development. See [the CRM guide](../../crm/README.md).
+The CRM requires Node.js 20 and hosted Supabase Auth plus the PostgreSQL analytics views. It is not needed for collection, SQLite tracking, payload replay, reports, or connector development. See the [CRM setup guide](https://github.com/the-dmytro/jobsearch-crm/blob/main/docs/SETUP.md).
 
 ## Data boundaries
 

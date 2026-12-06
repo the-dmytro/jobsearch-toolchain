@@ -86,7 +86,7 @@ Keys identify events: `invite:<UID>` for events from an invite (the calendar obj
 | Availability request or booking link | `reply_to_recruiter` | No event yet. The reply is yours to send. |
 | Reminder | `verify_existing` | `calendar list --grep <company>`: check the event exists and its time matches. |
 
-3. If you track interviews in the store or CRM, copy the `apply` result (start time, status, evidence) to the interview record so both stay in step.
+3. If you track interviews in the store or the optional CRM, copy the `apply` result (start time, status, evidence) to the interview record so both stay in step.
 
 Text-only classification uses English keywords. Add patterns for other languages under `[calendar.text_rules]`, for example `cancel_existing = ["annulé"]`. The keys are the action names in the table above.
 

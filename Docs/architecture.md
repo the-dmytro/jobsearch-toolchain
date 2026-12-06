@@ -1,7 +1,7 @@
 # Architecture
 
 JobSearch is a local-first deterministic toolchain with optional service connectors,
-notifications, PostgreSQL/Supabase persistence, and a Next.js CRM. The standard path
+notifications, PostgreSQL/Supabase persistence, and an optional Next.js CRM (separate repository). The standard path
 is Python plus SQLite and retained JSON artifacts; no Docker service is required.
 
 ## Runtime and boundaries
@@ -23,7 +23,7 @@ flowchart LR
   PG -. optional .-> CRM["Next.js CRM + analytics views"]
 ```
 
-The CRM does not import Python and Python does not import CRM code. Secrets are read
+The [CRM](https://github.com/the-dmytro/jobsearch-crm) lives in its own repository; it does not import Python and Python does not import CRM code. Secrets are read
 from environment variables; config contains only non-secret connector settings.
 
 ## Pipeline execution

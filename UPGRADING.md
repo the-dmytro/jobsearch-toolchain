@@ -8,6 +8,7 @@
 4. Relative paths of every command, including `validate-payload`, `build-local-index`, `parse-upwork-alerts`, `fetch-greenhouse-jobs`, `benchmark-sources`, `doctor`, `run` and `calendar`, now resolve from `--root`. Scripts that relied on a command ignoring `--root` or on the checkout being the default root must pass `--root`.
 5. Integrations that read `jobtracker.__version__` now see the installed distribution version (0.3.0).
 6. After upgrading the toolchain, `doctor` warns when the pin file is missing, reports an action item when its `schema` is older than the packaged migrations (run `jobtracker migrate` for PostgreSQL stores, then update the pin), and errors when the pin's `toolchain` range excludes the installed version.
+7. The CRM moved to [jobsearch-crm](https://github.com/the-dmytro/jobsearch-crm). If you deployed `crm/` (for example on Vercel), repoint the project to that repository and set its root directory to the repository root, keep your environment variables, and redeploy. Follow its [setup guide](https://github.com/the-dmytro/jobsearch-crm/blob/main/docs/SETUP.md); its `schema-compat.json` states which migrations it needs.
 
 ## v0.1.x to v0.2.0
 
