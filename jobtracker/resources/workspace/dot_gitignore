@@ -1,0 +1,13 @@
+# Private jobsearch workspace. profile/ and config/ are tracked because this repository is private.
+.env
+.env.*
+!.env.example
+outputs/
+*.sqlite*
+*.db
+.venv/
+.jobsearch-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store

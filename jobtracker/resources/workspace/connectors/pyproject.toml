@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobsearch-workspace-connectors"
+version = "0.1.0"
+description = "Private connectors for this jobsearch workspace."
+requires-python = ">=3.10"
+dependencies = ["jobsearch-tracker>=0.3,<0.4"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jobsearch_connectors*"]
+
+# Register connectors by group; each value is "module:factory". Examples:
+# [project.entry-points."jobtracker.sources"]
+# my_board = "jobsearch_connectors.my_board:build_source"
+#
+# [project.entry-points."jobtracker.notifiers"]
+# my_notifier = "jobsearch_connectors.my_notifier:build_notifier"
+#
+# Other groups: jobtracker.mail.parsers, jobtracker.mail.inboxes, jobtracker.mail.senders,
+# jobtracker.stores, jobtracker.db_connectors, jobtracker.calendars.
