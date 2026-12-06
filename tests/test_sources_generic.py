@@ -420,6 +420,39 @@ class SitemapSourceTests(GenericSourceTestCase):
 </urlset>
 """
 
+    def test_enriches_matching_detail_and_keeps_source_url_as_identity(self) -> None:
+        sitemap = "https://jobs.example.com/sitemap.xml"
+        detail = "https://jobs.example.com/vacancy/senior-ios-engineer"
+        posting = {
+            "@type": "JobPosting",
+            "title": "Senior Swift Engineer",
+            "hiringOrganization": {"name": "Acme"},
+            "applicantLocationRequirements": {"name": "Portugal"},
+            "jobLocationType": "TELECOMMUTE",
+        }
+        ctx = self.context(
+            routes={
+                sitemap: self.write("sitemap.xml", self.SITEMAP),
+                detail: self.write(
+                    "detail.html",
+                    f'<script type="application/ld+json">{json.dumps(posting)}</script>',
+                ),
+            },
+            options={
+                "sitemap_url": sitemap,
+                "url_pattern": "/vacancy/",
+                "jsonld_details": True,
+                "detail_limit": 1,
+            },
+        )
+        candidates, status, _ = SitemapSource().discover(ctx)
+
+        self.assertEqual(status, "completed")
+        self.assertEqual(
+            [(c.external_id, c.title, c.company, c.location, c.work_model) for c in candidates],
+            [(detail, "Senior Swift Engineer", "Acme", "Portugal", "Remote")],
+        )
+
     def test_discover_derives_titles_from_url_slugs(self) -> None:
         url = "https://jobs.example.com/sitemap.xml"
         ctx = self.context(
