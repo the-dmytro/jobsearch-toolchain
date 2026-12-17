@@ -144,14 +144,20 @@ the Supabase SQL editor, or apply it with an agent-side tool after the user agre
 
 ### 6. Verify
 
-In a session running on this environment:
+In a session running on this environment, from the workspace root:
 
 ```bash
-scripts/environment/verify.sh
+jobtracker probe-environment --root . --timeout 5 --format text
+jobtracker doctor --root .
 ```
 
-It prints the probe summary and runs `jobtracker doctor` through the selected
-connector.
+The probe prints what this environment reaches; `doctor` checks the workspace pin,
+the config and the store through the selected connector, and should report
+`"status": "ready"` with `"pending_sync": []`. A workspace created with
+`jobtracker init --workspace` or the plugin does not contain this repository's
+`scripts/`; inside a checkout of this repository,
+[`scripts/environment/verify.sh`](../../scripts/environment/verify.sh) `[workspace]`
+runs the same two commands.
 
 ### 7. Record and report
 
